@@ -11,6 +11,7 @@ use Wazzapo\HttpClient;
 /** Ресурсы API как свойства клиента: $client->messages, $client->phoneNumbers. */
 trait Resources
 {
+    public readonly Account $account;
     public readonly Contacts $contacts;
     public readonly Conversations $conversations;
     public readonly Deals $deals;
@@ -26,6 +27,7 @@ trait Resources
 
     private function initResources(HttpClient $http): void
     {
+        $this->account = new Account($http);
         $this->contacts = new Contacts($http);
         $this->conversations = new Conversations($http);
         $this->deals = new Deals($http);

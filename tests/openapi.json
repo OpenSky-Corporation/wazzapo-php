@@ -54,6 +54,99 @@
    }
   },
   "schemas": {
+   "AccountOut": {
+    "examples": [
+     {
+      "company": "ТОО «Пример»",
+      "created_at": "2026-03-02T08:10:00+00:00",
+      "email": "dinara@example.kz",
+      "environment": "live",
+      "id": "1",
+      "name": "Динара Ахметова",
+      "plan": "Бизнес",
+      "timezone": "Asia/Almaty"
+     }
+    ],
+    "properties": {
+     "company": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Компания из профиля, например ТОО «Пример»; null, если не заполнена"
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Когда зарегистрирован аккаунт, ISO 8601 UTC, например 2026-03-02T08:10:00+00:00"
+     },
+     "email": {
+      "description": "Почта входа владельца аккаунта, например dinara@example.kz",
+      "type": "string"
+     },
+     "environment": {
+      "description": "Среда ключа: live (рабочий ключ wz_live_) или sandbox (тестовый wz_test_: отправки и изменения не выполняются, ответы с id sandbox_…)",
+      "enum": [
+       "live",
+       "sandbox"
+      ],
+      "type": "string"
+     },
+     "id": {
+      "description": "id аккаунта Wazzapo (владельца ключа) строкой, например \"1\"",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Имя владельца аккаунта, например Динара Ахметова; null, если не заполнено"
+     },
+     "plan": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Название тарифа, например Бизнес; null, если подписки нет"
+     },
+     "timezone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Часовой пояс аккаунта, например Asia/Almaty; null, если не задан"
+     }
+    },
+    "required": [
+     "id",
+     "email",
+     "environment"
+    ],
+    "type": "object"
+   },
    "AddNoteIn": {
     "examples": [
      {
@@ -9438,6 +9531,289 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/v2/external/account": {
+   "get": {
+    "description": "Чей ключ: id и имя владельца аккаунта, компания, тариф и среда ключа.\n\nИспользуйте как проверку подключения (кнопка «Test connection» в n8n, Zapier, Make):\nответ 200 значит, что ключ действует. Ничего не меняет и не тратит лимит отправок.\nНужно право ключа account:read. Ошибки: 401 неверный ключ, 403 у ключа нет права account:read.",
+    "operationId": "account.get",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/X-Request-Id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AccountOut"
+        }
+       }
+      },
+      "description": "Успешно",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "$ref": "#/components/headers/X-RateLimit-Limit"
+       },
+       "X-RateLimit-Remaining": {
+        "$ref": "#/components/headers/X-RateLimit-Remaining"
+       },
+       "X-RateLimit-Reset": {
+        "$ref": "#/components/headers/X-RateLimit-Reset"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "BAD_REQUEST",
+          "message": "Неверный запрос"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Неверный запрос. Коды: BAD_REQUEST",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INVALID_API_KEY",
+          "message": "Missing X-API-Key header"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет ключа или ключ неверный. Коды: INVALID_API_KEY, UNAUTHORIZED",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "402": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "payment_required",
+          "message": "Доступ приостановлен: оплатите тариф Wazzapo, чтобы отправлять сообщения."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Тариф Wazzapo не оплачен или Meta не может списать оплату. Коды: meta_payment_required, payment_required",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INSUFFICIENT_SCOPE",
+          "details": {
+           "required_scope": "messages:write"
+          },
+          "message": "API key lacks required scope: messages:write"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "phone_number_not_found",
+          "message": "Номер с phone_number_id 123456789012345 не найден в этом аккаунте"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [
+           {
+            "field": "body.to",
+            "message": "Field required"
+           }
+          ],
+          "message": "Request validation failed"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Запрос не прошёл проверку или Meta не приняла параметры: подробности в error.code и error.details. Коды: IDEMPOTENCY_KEY_REUSED, VALIDATION_ERROR, amount_field_missing, currency_mismatch, invalid_event_types, invalid_parameters, invalid_phone, media_unavailable, outside_24h_window, pipeline_change_not_supported, recipient_opted_out, recipient_unavailable, required_fields, responsible_user_not_found, stage_not_found, template_disabled, template_not_approved, template_not_found, template_paused, unknown_custom_field",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Rate limit exceeded. Maximum 60 requests per minute."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Слишком много запросов: повторите через Retry-After секунд. Коды: RATE_LIMITED, RATE_LIMIT_EXCEEDED, rate_limited",
+      "headers": {
+       "Retry-After": {
+        "$ref": "#/components/headers/Retry-After"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Internal server error"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Внутренняя ошибка Wazzapo, повторите позже и сообщите request_id в поддержку. Коды: INTERNAL_ERROR",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "502": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "provider_error",
+          "message": "Сбой на стороне WhatsApp (Meta), повторите позже."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сбой на стороне WhatsApp (Meta), повторите позже. Коды: BAD_GATEWAY, provider_error",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Подключение номера через evolution пока недоступно: сервис не отвечает"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сервис временно недоступен, повторите позже. Коды: SERVICE_UNAVAILABLE",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     }
+    },
+    "summary": "Аккаунт ключа",
+    "tags": [
+     "account"
+    ]
+   }
+  },
   "/api/v2/external/contacts": {
    "get": {
     "description": "Контакты аккаунта постранично, старые первыми. Удалённые и объединённые не показываются.\n\nФильтры складываются: ?search=Айгуль&tag=vip. Найти клиента своей CRM: ?external_id=1c-00042.\nСледующая страница: передайте next_cursor из ответа в ?cursor=, пока has_more=true.\nОшибки: 401 неверный ключ, 422 неверный cursor или updated_since.",
@@ -26168,6 +26544,9 @@
   },
   {
    "name": "webhooks"
+  },
+  {
+   "name": "account"
   }
  ],
  "webhooks": {
