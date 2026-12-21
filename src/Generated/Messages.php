@@ -8,11 +8,71 @@ namespace Wazzapo\Generated;
 
 use Wazzapo\HttpClient;
 
-/** Методы messages: messages.mark_read, messages.react, messages.send. */
+/** Методы messages: messages.list, messages.mark_read, messages.react, messages.send. */
 final class Messages
 {
     public function __construct(private readonly HttpClient $http)
     {
+    }
+
+    /**
+     * Вся переписка аккаунта
+     *
+     * Все сообщения аккаунта из всех диалогов и каналов, от старых к новым: сообщения клиентов, ответы менеджеров из
+     * кабинета, сценарии, боты, рассылки, ваша программа через API и ответы с телефона. Подходит, чтобы выгрузить
+     * всю историю переписки в свою систему и потом забирать только новое.
+     *
+     * **Кто написал** в `sender.type`: `contact` (клиент), `manager` (сотрудник), `workflow` (сценарий), `chatbot`
+     * (бот или ИИ-ассистент), `broadcast` (рассылка), `api` (API или MCP), `system`. Ответ с телефона из приложения
+     * WhatsApp Business (номер из приложения) приходит как `manager` с `via: "phone"` и `id: null`: сотрудника у
+     * него нет. Старая переписка, загруженная при подключении номера, с `via: "history_import"`.
+     *
+     * **Выгрузка всей истории.** Первый запрос без `cursor` (можно с `since` и `until`), дальше повторяйте с
+     * `cursor=next_cursor`, пока `has_more` не станет false. **Только новые.** Запомните `timestamp` последнего
+     * сообщения и в следующий раз передайте его в `since`. Сразу узнавать о новых удобнее вебхуками
+     * `message.incoming`, `message.outgoing` и `message.status`.
+     *
+     * Фильтры складываются: `phone_number_id` (один номер WhatsApp) или `channel`, `direction`, период. Заметки
+     * сотрудников (клиент их не видит) только с `include_notes=true`. Ключ сотрудника видит сообщения тех диалогов,
+     * что видит в чате. Метод работает на всех тарифах, в пробном периоде и без оплаты.
+     *
+     * Ошибки: 404 `phone_number_not_found` (чужой или неверный phone_number_id), 422 `VALIDATION_ERROR` (неверный
+     * cursor). Право ключа: `messages:read`.
+     *
+     * Параметры запроса:
+     * - phone_number_id (string|null): Только сообщения этого номера WhatsApp: phone_number_id из GET
+     *   /api/v2/external/phone-numbers, например 103799815708451. Если передан, channel не учитывается
+     * - channel ('whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null): Только
+     *   сообщения канала: whatsapp, telegram, instagram, webchat (чат на сайте), olx, satu, email
+     * - direction ('in'|'out'|null): in: только от клиентов, out: только ваши (менеджеры, телефон, сценарии, боты,
+     *   рассылки, API)
+     * - since (string|null): Сообщения после этого момента, ISO 8601, например 2026-10-01T00:00:00Z: timestamp
+     *   последнего сообщения прошлой выгрузки
+     * - until (string|null): Сообщения до этого момента (не включая), ISO 8601, например 2026-11-01T00:00:00Z
+     * - include_notes (bool): true: добавить заметки сотрудников (is_note: true), клиент их не видит
+     * - limit (int): Сообщений на странице, от 1 до 200
+     * - cursor (string|null): next_cursor из прошлого ответа; без него первая страница
+     *
+     * @param array{phone_number_id?: string|null, channel?: 'whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null, direction?: 'in'|'out'|null, since?: string|null, until?: string|null, include_notes?: bool, limit?: int, cursor?: string|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
+     * @return array{data: list<array<string, mixed>>, has_more?: bool, next_cursor?: string|null}
+     * @throws \Wazzapo\Exception\WazzapoException
+     */
+    public function list(array $params = []): array
+    {
+        [$query, $options] = HttpClient::splitOptions($params);
+        return $this->http->request('GET', '/messages', $query, null, $options, 'json');
+    }
+
+    /**
+     * Все страницы messages.list подряд: обходит next_cursor сам.
+     *
+     * @param array{phone_number_id?: string|null, channel?: 'whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null, direction?: 'in'|'out'|null, since?: string|null, until?: string|null, include_notes?: bool, limit?: int, cursor?: string|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
+     * @return \Generator<int, array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, direction: 'in'|'out', id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_note?: bool, media_url?: string|null, sender: array<string, mixed>, session_id: string, status?: string|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}>
+     */
+    public function listAll(array $params = []): \Generator
+    {
+        [$query, $options] = HttpClient::splitOptions($params);
+        return $this->http->paginate('/messages', $query, $options);
     }
 
     /**

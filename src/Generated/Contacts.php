@@ -8,7 +8,7 @@ namespace Wazzapo\Generated;
 
 use Wazzapo\HttpClient;
 
-/** Методы contacts: contacts.create, contacts.delete, contacts.get, contacts.list, contacts.update. */
+/** Методы contacts: contacts.create, contacts.delete, contacts.get, contacts.list, contacts.update, contacts.upsert. */
 final class Contacts
 {
     public function __construct(private readonly HttpClient $http)
@@ -169,5 +169,47 @@ final class Contacts
     {
         [$query, $options] = HttpClient::splitOptions($params);
         return $this->http->request('PATCH', '/contacts/' . rawurlencode($contactId), $query, $body, $options, 'json');
+    }
+
+    /**
+     * Создать или изменить контакт по номеру
+     *
+     * Ищет контакт по номеру: нашёл, меняет переданные поля; не нашёл, создаёт. Один запрос вместо двух.
+     *
+     * Удобно для конструкторов связок (Albato, Make, n8n) и выгрузки из своей CRM: не нужно сначала
+     * искать контакт через GET /contacts?search=. Пустые строки считаются непереданными полями, поэтому
+     * пустое поле формы не сотрёт имя. В ответе created=true, если контакт создан. Удалённый ранее
+     * контакт с этим номером восстанавливается. Заголовок Idempotency-Key защищает от двойного создания.
+     * Ошибки: 422 invalid_phone, 422 unknown_custom_field, 403 USAGE_LIMIT_EXCEEDED (лимит контактов
+     * тарифа при создании).
+     *
+     * Поля тела запроса:
+     * - custom_fields (array<string, mixed>|null): У найденного контакта меняются только переданные ключи, остальные
+     *   поля остаются. Свои поля контакта из раздела «Поля контакта» в кабинете. Ключ: имя переменной поля (колонка
+     *   «Переменная», например city или birthday; у поля без переменной его id). Значение по типу поля: текст и
+     *   список строкой, число числом, флажок true/false, дата строкой ГГГГ-ММ-ДД. Пример: {"city": "Алматы",
+     *   "orders_count": 3}. Поля, которых нет в кабинете: ошибка 422 unknown_custom_field
+     * - email (string|null): Почта клиента, например aigul@example.kz. Не передано или пусто: не меняется
+     * - external_id (string|null): Ваш id этого клиента в своей CRM или учётной системе, например 1c-00042. Wazzapo
+     *   его не проверяет и не требует уникальности; найти контакт по нему: GET /contacts?external_id=1c-00042. Не
+     *   передано или пусто: не меняется
+     * - name (string|null): Имя клиента, как его видят менеджеры в диалогах и сделках, например Айгуль Серикова. Не
+     *   передано или пусто: не меняется
+     * - phone (string, обязательно): Номер клиента, по нему ищется контакт: цифры с кодом страны, плюс в начале
+     *   можно: 77071234567 или +77071234567. 8 в начале казахстанского номера заменяется на 7. Номер не похож на
+     *   настоящий: 422 invalid_phone
+     * - tags (list<string>|null): Метки. У найденного контакта заменяют весь список; не передано или null: метки не
+     *   меняются. Метки контакта: любые строки, например vip или опт; по ним фильтрует ?tag= и сегменты рассылок. До
+     *   100 меток
+     *
+     * @param array{custom_fields?: array<string, mixed>|null, email?: string|null, external_id?: string|null, name?: string|null, phone: string, tags?: list<string>|null} $body
+     * @param array{idempotency_key?: string, timeout?: float, headers?: array<string, string>} $params настройки вызова
+     * @return array{attribution?: array<string, mixed>|null, created: bool, created_at?: string|null, custom_fields?: array<string, mixed>, email?: string|null, external_id?: string|null, id: string, name?: string|null, phone?: string|null, source: string, tags?: list<string>, updated_at?: string|null}
+     * @throws \Wazzapo\Exception\WazzapoException
+     */
+    public function upsert(array $body, array $params = []): array
+    {
+        [$query, $options] = HttpClient::splitOptions($params);
+        return $this->http->request('POST', '/contacts/upsert', $query, $body, $options, 'json');
     }
 }

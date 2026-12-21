@@ -122,8 +122,8 @@ final class Conversations
      * Параметры запроса:
      * - phone_number_id (string|null): Только диалоги этого номера WhatsApp: phone_number_id из GET
      *   /api/v2/external/phone-numbers, например 103799815708451. Если передан, channel не учитывается
-     * - channel ('whatsapp'|'telegram'|'instagram'|'olx'|'satu'|'email'|'webchat'|null): Только диалоги канала:
-     *   whatsapp, telegram, instagram, webchat (чат на сайте), olx, satu, email
+     * - channel ('whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null): Только диалоги
+     *   канала: whatsapp, telegram, instagram, messenger, webchat (чат на сайте), olx, satu, email
      * - status ('open'|'pending'|'snoozed'|'resolved'|null): Только диалоги в статусе: open (открыт, нужно
      *   ответить), pending (ожидает), snoozed (отложен), resolved (решён)
      * - assignee_user_id (string|null): Только диалоги ответственного: id из GET /api/v2/external/team, например 7;
@@ -134,7 +134,7 @@ final class Conversations
      * - limit (int): Диалогов на странице, от 1 до 200
      * - cursor (string|null): next_cursor из прошлого ответа; без него первая страница
      *
-     * @param array{phone_number_id?: string|null, channel?: 'whatsapp'|'telegram'|'instagram'|'olx'|'satu'|'email'|'webchat'|null, status?: 'open'|'pending'|'snoozed'|'resolved'|null, assignee_user_id?: string|null, unread?: bool|null, updated_since?: string|null, limit?: int, cursor?: string|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
+     * @param array{phone_number_id?: string|null, channel?: 'whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null, status?: 'open'|'pending'|'snoozed'|'resolved'|null, assignee_user_id?: string|null, unread?: bool|null, updated_since?: string|null, limit?: int, cursor?: string|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
      * @return array{data: list<array<string, mixed>>, has_more?: bool, next_cursor?: string|null}
      * @throws \Wazzapo\Exception\WazzapoException
      */
@@ -147,7 +147,7 @@ final class Conversations
     /**
      * Все страницы conversations.list подряд: обходит next_cursor сам.
      *
-     * @param array{phone_number_id?: string|null, channel?: 'whatsapp'|'telegram'|'instagram'|'olx'|'satu'|'email'|'webchat'|null, status?: 'open'|'pending'|'snoozed'|'resolved'|null, assignee_user_id?: string|null, unread?: bool|null, updated_since?: string|null, limit?: int, cursor?: string|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
+     * @param array{phone_number_id?: string|null, channel?: 'whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null, status?: 'open'|'pending'|'snoozed'|'resolved'|null, assignee_user_id?: string|null, unread?: bool|null, updated_since?: string|null, limit?: int, cursor?: string|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
      * @return \Generator<int, array{assignee?: array<string, mixed>|null, channel: string, contact: array<string, mixed>, created_at?: string|null, display_id: int, id: string, is_group?: bool, last_message: array<string, mixed>, phone_number_id?: string|null, session_id: string, snoozed_until?: string|null, status: 'open'|'pending'|'snoozed'|'resolved', tags?: list<string>, unread_count?: int, updated_at?: string|null}>
      */
     public function listAll(array $params = []): \Generator

@@ -110,10 +110,11 @@ final class PhoneNumbers
      * или методом POST /phone-numbers. Отключённые номера в списке не показываются.
      *
      * Параметры запроса:
-     * - channel ('whatsapp'|'telegram'|'instagram'|'olx'|'satu'|'email'|'webchat'|null): Только этот канал:
-     *   whatsapp, telegram, instagram, olx, satu, email, webchat. Для отправки сообщений и шаблонов нужен whatsapp
+     * - channel ('whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null): Только этот
+     *   канал: whatsapp, telegram, instagram, messenger, olx, satu, email, webchat. Для отправки сообщений и
+     *   шаблонов нужен whatsapp
      *
-     * @param array{channel?: 'whatsapp'|'telegram'|'instagram'|'olx'|'satu'|'email'|'webchat'|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
+     * @param array{channel?: 'whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
      * @return array{data: list<array<string, mixed>>, meta?: array<string, mixed>}
      * @throws \Wazzapo\Exception\WazzapoException
      */

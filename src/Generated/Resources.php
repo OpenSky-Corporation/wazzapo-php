@@ -15,6 +15,7 @@ trait Resources
     public readonly Contacts $contacts;
     public readonly Conversations $conversations;
     public readonly Deals $deals;
+    public readonly Embed $embed;
     public readonly Media $media;
     public readonly Messages $messages;
     public readonly PhoneNumbers $phoneNumbers;
@@ -31,6 +32,7 @@ trait Resources
         $this->contacts = new Contacts($http);
         $this->conversations = new Conversations($http);
         $this->deals = new Deals($http);
+        $this->embed = new Embed($http);
         $this->media = new Media($http);
         $this->messages = new Messages($http);
         $this->phoneNumbers = new PhoneNumbers($http);

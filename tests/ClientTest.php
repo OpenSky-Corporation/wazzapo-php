@@ -38,9 +38,22 @@ final class ClientTest extends TestCase
         self::assertSame('POST', $r->method);
         self::assertSame('https://wazzapo.kz/api/v2/external/messages/send', $r->url);
         self::assertSame('wz_live_1234567890abcdef', $r->headers['X-API-Key']);
-        self::assertStringStartsWith('wazzapo-sdk-php/0.1.1', $r->headers['User-Agent']);
+        self::assertStringStartsWith('wazzapo-sdk-php/0.2.0', $r->headers['User-Agent']);
         self::assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $r->headers['Idempotency-Key']);
         self::assertSame(self::SEND, json_decode($r->body, true));
+    }
+
+    public function testEmbedCreateLink(): void
+    {
+        $url = 'https://wazzapo.kz/embed/chat/Xq3vN0aB7kLm2pQe#secret';
+        $t = new FakeTransport([FakeTransport::json(201, ['url' => $url, 'link_id' => 'Xq3vN0aB7kLm2pQe', 'view' => 'card'])]);
+        $body = ['crm_user' => ['id' => '42', 'name' => 'Айгерим'], 'view' => 'card', 'client_phone' => '77071234567'];
+        $link = $this->client($t)->embed->createLink($body);
+        self::assertSame($url, $link['url']);
+        $r = $t->requests[0];
+        self::assertSame('POST', $r->method);
+        self::assertSame('https://wazzapo.kz/api/v2/external/embed/links', $r->url);
+        self::assertSame($body, json_decode($r->body, true));
     }
 
     public function testOptionsAndFiltersShareLastArray(): void

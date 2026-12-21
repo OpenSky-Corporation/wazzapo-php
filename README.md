@@ -59,7 +59,7 @@ $client->messages->send([
 Одобренные шаблоны номера: `$client->templates->list($phoneNumberId, ['status' => 'APPROVED'])`.
 
 Ресурсы клиента: `phoneNumbers`, `messages`, `templates`, `media`, `contacts`, `conversations`,
-`pipelines`, `deals`, `tasks`, `team`, `webhooks`, `webhookEventTypes`. У каждого метода описание по-русски
+`pipelines`, `deals`, `tasks`, `team`, `webhooks`, `webhookEventTypes`, `embed`, `account`. У каждого метода описание по-русски
 с полями запроса: редактор покажет его в подсказке.
 
 ## Ошибки
@@ -166,6 +166,43 @@ $bytes = $client->media->download($mediaIdFromWebhook, $phoneNumberId);
 ```
 
 Путь к несуществующему файлу даёт ошибку `FILE_NOT_FOUND` сразу, запрос не уходит.
+
+## Окно чата в CRM
+
+Окно чата Wazzapo открывается в iframe на странице вашей CRM: сотруднику не нужен вход в Wazzapo. Ваш сервер
+получает ссылку по ключу API при каждом открытии страницы и отдаёт в браузер только `url`. Сам ключ API в браузер
+не передавайте.
+
+Что нужно:
+
+- в кабинете, раздел «API», вкладка «Окно в CRM», указаны сайты, где можно открыть окно. Пока список пуст,
+  запрос ссылки вернёт 409 `embed_sites_not_set`;
+- ключ владельца или администратора с полным доступом либо с правом `embed:manage`.
+
+```php
+<?php
+require 'vendor/autoload.php';
+
+$client = new Wazzapo\Wazzapo(['api_key' => getenv('WAZZAPO_API_KEY')]);
+
+// $employee: сотрудник, который вошёл в вашу CRM; $customer: клиент из открытой карточки
+$link = $client->embed->createLink([
+    'crm_user' => ['id' => (string) $employee['id'], 'name' => $employee['name'], 'email' => $employee['email']],
+    'view' => 'card',
+    'client_phone' => $customer['phone'],
+]);
+?>
+<iframe src="<?= htmlspecialchars($link['url']) ?>" style="width:100%;height:640px;border:0" allow="clipboard-write"></iframe>
+```
+
+`'view' => 'global'` показывает все диалоги, `'card'` одного клиента по `client_phone` или `contact_id`. Ссылка работает
+сутки и выдаётся одному сотруднику: не храните её, не пишите в журналы и не передавайте другому. Повтор запроса
+безопасен: придёт новая ссылка (`Idempotency-Key` здесь не действует). С ключом `wz_test_…` проверки те же, но окно
+по такой ссылке не открывается.
+
+Сотрудник CRM, чьей почты нет в команде Wazzapo, занимает место тарифа, пока его не уберут: `$client->embed->deleteUser('42')`.
+Список сотрудников: `$client->embed->listUsersAll()`. Свободных мест нет: ошибка 403 `seats_exhausted`. События окна и команды описаны
+в [документации](https://wazzapo.kz/docs#embed).
 
 ## Примеры
 

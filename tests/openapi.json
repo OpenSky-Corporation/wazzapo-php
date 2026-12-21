@@ -952,6 +952,233 @@
     },
     "type": "object"
    },
+   "ContactUpsertIn": {
+    "description": "Найти контакт по номеру и изменить или создать новый одним запросом.",
+    "examples": [
+     {
+      "custom_fields": {
+       "city": "Алматы"
+      },
+      "email": "aigul@example.kz",
+      "external_id": "1c-00042",
+      "name": "Айгуль Серикова",
+      "phone": "77071234567",
+      "tags": [
+       "vip"
+      ]
+     },
+     {
+      "name": "Ерлан",
+      "phone": "+77011234567"
+     }
+    ],
+    "properties": {
+     "custom_fields": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "У найденного контакта меняются только переданные ключи, остальные поля остаются. Свои поля контакта из раздела «Поля контакта» в кабинете. Ключ: имя переменной поля (колонка «Переменная», например city или birthday; у поля без переменной его id). Значение по типу поля: текст и список строкой, число числом, флажок true/false, дата строкой ГГГГ-ММ-ДД. Пример: {\"city\": \"Алматы\", \"orders_count\": 3}. Поля, которых нет в кабинете: ошибка 422 unknown_custom_field"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "maxLength": 254,
+        "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Почта клиента, например aigul@example.kz. Не передано или пусто: не меняется"
+     },
+     "external_id": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ваш id этого клиента в своей CRM или учётной системе, например 1c-00042. Wazzapo его не проверяет и не требует уникальности; найти контакт по нему: GET /contacts?external_id=1c-00042. Не передано или пусто: не меняется"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Имя клиента, как его видят менеджеры в диалогах и сделках, например Айгуль Серикова. Не передано или пусто: не меняется"
+     },
+     "phone": {
+      "description": "Номер клиента, по нему ищется контакт: цифры с кодом страны, плюс в начале можно: 77071234567 или +77071234567. 8 в начале казахстанского номера заменяется на 7. Номер не похож на настоящий: 422 invalid_phone",
+      "pattern": "^\\+?[1-9]\\d{6,14}$",
+      "type": "string"
+     },
+     "tags": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 100,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Метки. У найденного контакта заменяют весь список; не передано или null: метки не меняются. Метки контакта: любые строки, например vip или опт; по ним фильтрует ?tag= и сегменты рассылок. До 100 меток"
+     }
+    },
+    "required": [
+     "phone"
+    ],
+    "type": "object"
+   },
+   "ContactUpsertOut": {
+    "description": "Контакт после POST /contacts/upsert и признак, создан ли он этим запросом.",
+    "examples": [
+     {
+      "created": false,
+      "created_at": "2026-10-01T06:00:00Z",
+      "custom_fields": {
+       "city": "Алматы"
+      },
+      "email": "aigul@example.kz",
+      "external_id": "1c-00042",
+      "id": "6712f0c4a1b2c3d4e5f60718",
+      "name": "Айгуль Серикова",
+      "phone": "77071234567",
+      "source": "api",
+      "tags": [
+       "vip"
+      ],
+      "updated_at": "2026-12-01T09:15:00Z"
+     }
+    ],
+    "properties": {
+     "attribution": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ContactAttributionOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Откуда пришёл клиент: реклама Meta, метки сайта (UTM), ссылка с меткой. null, если неизвестно"
+     },
+     "created": {
+      "description": "true: контакта с этим номером не было и он создан; false: найден и изменён",
+      "type": "boolean"
+     },
+     "created_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Когда создан, ISO 8601 UTC"
+     },
+     "custom_fields": {
+      "additionalProperties": true,
+      "description": "Свои поля контакта из раздела «Поля контакта» в кабинете. Ключ: имя переменной поля (колонка «Переменная», например city или birthday; у поля без переменной его id). Значение по типу поля: текст и список строкой, число числом, флажок true/false, дата строкой ГГГГ-ММ-ДД. Пример: {\"city\": \"Алматы\", \"orders_count\": 3}. Поля, которых нет в кабинете: ошибка 422 unknown_custom_field",
+      "type": "object"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Почта клиента, например aigul@example.kz"
+     },
+     "external_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ваш id этого клиента в своей CRM или учётной системе, например 1c-00042. Wazzapo его не проверяет и не требует уникальности; найти контакт по нему: GET /contacts?external_id=1c-00042"
+     },
+     "id": {
+      "description": "id контакта в Wazzapo, например 6712f0c4a1b2c3d4e5f60718: для GET, PATCH и DELETE /contacts/{contact_id}",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Имя клиента, как его видят менеджеры в диалогах и сделках, например Айгуль Серикова"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Номер цифрами с кодом страны, без плюса и пробелов, например 77071234567"
+     },
+     "source": {
+      "description": "Как контакт появился: manual (добавили в кабинете), whatsapp (сам написал в мессенджер), import (загрузили из файла), api (создан через API), email (пришло письмо)",
+      "type": "string"
+     },
+     "tags": {
+      "description": "Метки контакта: любые строки, например vip или опт; по ним фильтрует ?tag= и сегменты рассылок. До 100 меток",
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Когда изменён в последний раз, ISO 8601 UTC"
+     }
+    },
+    "required": [
+     "id",
+     "source",
+     "created"
+    ],
+    "type": "object"
+   },
    "ContactV2Out": {
     "description": "Контакт (клиент) аккаунта.",
     "examples": [
@@ -1493,6 +1720,28 @@
       "status": "sent",
       "text": "@Ерлан клиентка просит счёт на ТОО, сумма 45 000 ₸",
       "timestamp": "2026-10-18T09:22:00Z",
+      "type": "text"
+     },
+     {
+      "channel": "whatsapp",
+      "contact": {
+       "id": "6a7d5d3712f8e1a5c19f4011",
+       "name": "Айгуль",
+       "phone": "77071234567"
+      },
+      "conversation_id": "6a7d5d3712f8e1a5c19f40c4",
+      "direction": "out",
+      "id": "wamid.HBgLNzcwNzEyMzQ1NjcVAgARGBI2QzQ3",
+      "is_deleted": false,
+      "is_note": false,
+      "sender": {
+       "type": "manager",
+       "via": "phone"
+      },
+      "session_id": "meta_103799815708451",
+      "status": "sent",
+      "text": "Доставка в Астану 2 000 ₸, привезём завтра",
+      "timestamp": "2026-10-18T09:24:00Z",
       "type": "text"
      }
     ],
@@ -2368,6 +2617,334 @@
     },
     "type": "object"
    },
+   "EmbedCrmUserIn": {
+    "description": "Сотрудник вашей CRM, который откроет окно.",
+    "properties": {
+     "email": {
+      "anyOf": [
+       {
+        "maxLength": 254,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Почта сотрудника, например aigerim@example.kz. Совпала с почтой владельца или участника команды Wazzapo: сотрудник работает как этот участник (его каналы и диалоги) и место сверх своего не занимает. Не совпала или не передана: занимает место тарифа, как участник команды"
+     },
+     "id": {
+      "description": "id сотрудника в вашей CRM, например 42: латиница, цифры и знаки _ . : @ + -, до 128 символов. Один id это один сотрудник: по нему считается место тарифа и подписываются его сообщения",
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:@+\\-]+$",
+      "type": "string"
+     },
+     "name": {
+      "description": "Имя сотрудника, например «Айгерим»: им подписаны сообщения, которые он отправит из окна, его видно в кабинете и в событиях вебхуков (поле crm_user)",
+      "maxLength": 100,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ],
+    "type": "object"
+   },
+   "EmbedCrmUserListOut": {
+    "examples": [
+     {
+      "data": [
+       {
+        "created_at": "2026-12-15T09:15:00Z",
+        "email": "aigerim@example.kz",
+        "id": "42",
+        "last_seen_at": "2026-12-15T10:02:41Z",
+        "name": "Айгерим",
+        "takes_seat": true
+       }
+      ],
+      "has_more": false
+     }
+    ],
+    "properties": {
+     "data": {
+      "description": "Сотрудники CRM, по имени",
+      "items": {
+       "$ref": "#/components/schemas/EmbedCrmUserOut"
+      },
+      "type": "array"
+     },
+     "has_more": {
+      "description": "true, если есть следующая страница",
+      "type": "boolean"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Передайте в ?cursor=, чтобы получить следующую страницу; null на последней"
+     }
+    },
+    "required": [
+     "data",
+     "has_more"
+    ],
+    "type": "object"
+   },
+   "EmbedCrmUserOut": {
+    "description": "Сотрудник CRM, которому выдавали ссылку на окно.",
+    "examples": [
+     {
+      "created_at": "2026-12-15T09:15:00Z",
+      "email": "aigerim@example.kz",
+      "id": "42",
+      "last_seen_at": "2026-12-15T10:02:41Z",
+      "name": "Айгерим",
+      "takes_seat": true
+     }
+    ],
+    "properties": {
+     "created_at": {
+      "description": "Когда сотруднику впервые выдали ссылку, ISO 8601 UTC, например 2026-12-15T09:15:00Z",
+      "type": "string"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Почта сотрудника, если передана, например aigerim@example.kz"
+     },
+     "id": {
+      "description": "id сотрудника в вашей CRM, как передан в crm_user.id, например 42",
+      "type": "string"
+     },
+     "last_seen_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Когда сотрудник последний раз открывал окно, ISO 8601 UTC, например 2026-12-15T09:15:00Z"
+     },
+     "name": {
+      "description": "Имя сотрудника, например «Айгерим»",
+      "type": "string"
+     },
+     "takes_seat": {
+      "description": "true: занимает место тарифа (почта не совпала с участником команды). false: работает как участник команды с этой почтой, отдельного места нет",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "takes_seat",
+     "created_at"
+    ],
+    "type": "object"
+   },
+   "EmbedLinkCreateIn": {
+    "examples": [
+     {
+      "crm_user": {
+       "email": "aigerim@example.kz",
+       "id": "42",
+       "name": "Айгерим"
+      },
+      "lang": "ru",
+      "view": "global"
+     },
+     {
+      "client_phone": "77071234567",
+      "crm_user": {
+       "id": "42",
+       "name": "Айгерим"
+      },
+      "phone_number_ids": [
+       "123456789012345"
+      ],
+      "view": "card"
+     }
+    ],
+    "properties": {
+     "client_phone": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Для view=card: телефон клиента, например 77071234567, плюс можно. Переписки ещё нет: окно предложит написать первым"
+     },
+     "contact_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Для view=card вместо телефона: id контакта из GET /contacts, например 6712f0c4a1b2c3d4e5f60719"
+     },
+     "crm_user": {
+      "$ref": "#/components/schemas/EmbedCrmUserIn",
+      "description": "Сотрудник вашей CRM, который откроет окно"
+     },
+     "lang": {
+      "default": "ru",
+      "description": "Язык окна: ru, kk или en",
+      "enum": [
+       "ru",
+       "kk",
+       "en"
+      ],
+      "type": "string"
+     },
+     "phone_number_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 50,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Только диалоги этих номеров и каналов: phone_number_id из GET /phone-numbers. Не передан: все каналы, которые видит сотрудник"
+     },
+     "view": {
+      "default": "global",
+      "description": "global: список диалогов и переписка, как раздел «Чат» кабинета. card: только переписка одного клиента, для карточки клиента в CRM: передайте client_phone или contact_id",
+      "enum": [
+       "global",
+       "card"
+      ],
+      "type": "string"
+     }
+    },
+    "required": [
+     "crm_user"
+    ],
+    "type": "object"
+   },
+   "EmbedLinkOut": {
+    "description": "Ссылка на окно чата: откройте её в iframe на странице CRM.",
+    "examples": [
+     {
+      "crm_user": {
+       "created_at": "2026-12-15T09:15:00Z",
+       "email": "aigerim@example.kz",
+       "id": "42",
+       "last_seen_at": "2026-12-15T10:02:41Z",
+       "name": "Айгерим",
+       "takes_seat": true
+      },
+      "expires_at": "2026-12-16T09:15:00Z",
+      "link_id": "Xq3vN0aB7kLm2pQe",
+      "seats": {
+       "crm_users": 1,
+       "limit": 5,
+       "used": 3
+      },
+      "url": "https://wazzapo.kz/embed/chat/Xq3vN0aB7kLm2pQe#kP0w2v9XrT5yLq8sZ1cN4mB7dF3hJ6gA0eW2uY5iO8p",
+      "view": "global"
+     }
+    ],
+    "properties": {
+     "crm_user": {
+      "$ref": "#/components/schemas/EmbedCrmUserOut",
+      "description": "Сотрудник CRM, которому выдана ссылка"
+     },
+     "expires_at": {
+      "description": "До какого времени работает ссылка (сутки), ISO 8601 UTC, например 2026-12-15T09:15:00Z. Потом окно сообщит странице CRM событие link_expired: запросите новую ссылку",
+      "type": "string"
+     },
+     "link_id": {
+      "description": "id ссылки, например Xq3vN0aB7kLm2pQe; у тестового ключа начинается с sandbox_",
+      "type": "string"
+     },
+     "seats": {
+      "$ref": "#/components/schemas/EmbedSeatsOut",
+      "description": "Места тарифа после выдачи ссылки"
+     },
+     "url": {
+      "description": "Адрес для iframe. Секрет после «#» не уходит на сервер с адресом страницы; не пишите ссылку в журналы и не передавайте другому сотруднику: по ней окно открывается без входа",
+      "type": "string"
+     },
+     "view": {
+      "description": "global или card, как в запросе",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url",
+     "link_id",
+     "view",
+     "expires_at",
+     "crm_user",
+     "seats"
+    ],
+    "type": "object"
+   },
+   "EmbedSeatsOut": {
+    "description": "Места тарифа: владелец, участники команды и сотрудники CRM без учётной записи в команде.",
+    "examples": [
+     {
+      "crm_users": 1,
+      "limit": 5,
+      "used": 3
+     }
+    ],
+    "properties": {
+     "crm_users": {
+      "description": "Из них занято сотрудниками CRM, например 1",
+      "type": "integer"
+     },
+     "limit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Мест в тарифе, например 5; null: без ограничения"
+     },
+     "used": {
+      "description": "Занято мест вместе с владельцем, например 3",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "used",
+     "crm_users"
+    ],
+    "type": "object"
+   },
    "ErrorBody": {
     "properties": {
      "code": {
@@ -3067,7 +3644,7 @@
       "description": "Имя сотрудника, название сценария или бота"
      },
      "type": {
-      "description": "Кто написал: contact (клиент), manager (сотрудник), workflow (сценарий), chatbot (бот или ИИ-ассистент), broadcast (рассылка), api (ваша программа через API или MCP), system (служебное)",
+      "description": "Кто написал: contact (клиент), manager (сотрудник, в том числе с телефона: via=phone), workflow (сценарий), chatbot (бот или ИИ-ассистент), broadcast (рассылка), api (ваша программа через API или MCP), system (служебное)",
       "type": "string"
      },
      "via": {
@@ -3079,7 +3656,7 @@
         "type": "null"
        }
       ],
-      "description": "Откуда отправлено: external_api (API), mcp, amocrm и другие интеграции; null из кабинета"
+      "description": "Откуда отправлено: external_api (API), mcp, amocrm и другие интеграции; phone у type=manager: ответ с телефона из приложения WhatsApp Business (номер из приложения), id сотрудника тогда null; history_import: старая переписка, загруженная при подключении номера; null из кабинета"
      },
      "workflow_id": {
       "anyOf": [
@@ -5386,6 +5963,27 @@
      }
     ],
     "properties": {
+     "body_parameters": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 20,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Короткая запись значений переменных основного текста: [\"Айгуль\", \"25 октября\"] вместо {{1}} и {{2}}. Удобно для конструкторов связок (Albato и другие), где сложно собрать components. Пустые значения в конце списка отбрасываются. Нельзя вместе с components типа body (422 VALIDATION_ERROR); шапку и кнопки передавайте в components",
+      "examples": [
+       [
+        "Айгуль",
+        "25 октября, 15:00"
+       ]
+      ]
+     },
      "components": {
       "description": "Значения переменных. Шаблону без переменных и без файла в шапке не нужны. Если в шапке картинка, видео или документ, передайте файл в каждой отправке",
       "items": {
@@ -6597,6 +7195,36 @@
      "url",
      "event_types"
     ],
+    "type": "object"
+   },
+   "WebhookCrmUser": {
+    "description": "Сотрудник вашей CRM, написавший из окна Wazzapo (POST /api/v2/external/embed/links).",
+    "properties": {
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "id сотрудника в вашей CRM, как передан при выдаче ссылки"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Имя сотрудника в вашей CRM"
+     }
+    },
     "type": "object"
    },
    "WebhookDeal": {
@@ -8541,6 +9169,18 @@
    "WebhookPerson": {
     "description": "Кто сделал действие или сотрудник. type есть у отправителя и автора, у ответственного его нет.",
     "properties": {
+     "crm_user": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WebhookCrmUser"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Только у via=embed: сотрудник вашей CRM, написавший из окна Wazzapo"
+     },
      "email": {
       "anyOf": [
        {
@@ -8599,7 +9239,7 @@
        }
       ],
       "default": null,
-      "description": "Откуда отправлено: external_api, mcp, amocrm и другие интеграции"
+      "description": "Откуда отправлено: external_api, mcp, amocrm и другие интеграции; phone у type=manager: ответ с телефона из приложения WhatsApp Business (номер из приложения), сотрудника у него нет; embed у type=manager: из окна Wazzapo в вашей CRM, кто именно в crm_user"
      },
      "workflow_id": {
       "anyOf": [
@@ -9525,7 +10165,7 @@
   }
  },
  "info": {
-  "description": "WhatsApp Business API для клиентов Wazzapo. Формат запросов как у WhatsApp Cloud API.\n\n**Ключ**: заголовок `X-API-Key` (раздел «API» в кабинете). Ключ `wz_test_…` ничего не отправляет и не меняет: для отладки.\n\n**Ошибка**: всегда `{\"success\": false, \"error\": {\"code\", \"message\", \"details\"}, \"request_id\"}`. Ориентируйтесь на `error.code`.\n\n**Списки**: `?limit=&cursor=` → `{data, next_cursor, has_more}`.\n\n**Повтор запроса**: заголовок `Idempotency-Key` на POST, ответ хранится 24 часа.\n\n**Лимиты**: заголовки `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, на 429 `Retry-After`.\n\n## Коды ошибок\n\n| code | HTTP | Когда |\n|---|---|---|\n| `BAD_GATEWAY` | 502 | Сбой внешнего сервиса, повторите позже |\n| `BAD_REQUEST` | 400 | Неверный запрос |\n| `CONFLICT` | 409 | Конфликт с текущим состоянием объекта |\n| `DEVICE_QUOTA_EXCEEDED` | 403 | Исчерпан лимит устройств тарифа |\n| `FEATURE_NOT_IN_PLAN` | 403 | API не входит в тариф |\n| `FORBIDDEN` | 403 | Доступ запрещён |\n| `GATEWAY_TIMEOUT` | 504 | Внешний сервис не ответил вовремя |\n| `IDEMPOTENCY_IN_PROGRESS` | 409 | Запрос с этим Idempotency-Key ещё выполняется |\n| `IDEMPOTENCY_KEY_REUSED` | 422 | Idempotency-Key уже использован с другим телом запроса |\n| `INSUFFICIENT_SCOPE` | 403 | У ключа нет права на этот метод |\n| `INTERNAL_ERROR` | 500 | Внутренняя ошибка Wazzapo, повторите позже |\n| `INVALID_API_KEY` | 401 | Нет ключа в заголовке X-API-Key, ключ неверный или отозван |\n| `IP_NOT_ALLOWED` | 403 | Запрос с IP, которого нет в списке разрешённых для ключа |\n| `METHOD_NOT_ALLOWED` | 405 | Метод не поддерживается для этого адреса |\n| `NOT_FOUND` | 404 | Объект не найден в этом аккаунте |\n| `NOT_IMPLEMENTED` | 501 | Действие пока не поддерживается |\n| `PAYLOAD_TOO_LARGE` | 413 | Файл или тело запроса слишком большие |\n| `RATE_LIMITED` | 429 | Слишком много запросов |\n| `RATE_LIMIT_EXCEEDED` | 429 | Превышен лимит запросов в минуту по тарифу, повторите после Retry-After |\n| `SERVICE_UNAVAILABLE` | 503 | Сервис временно недоступен |\n| `UNAUTHORIZED` | 401 | Нужна авторизация |\n| `UNSUPPORTED_MEDIA_TYPE` | 415 | Неподдерживаемый формат |\n| `USAGE_LIMIT_EXCEEDED` | 403 | Исчерпан лимит тарифа: сообщения или вызовы API за месяц |\n| `VALIDATION_ERROR` | 422 | Тело или параметры запроса не прошли проверку, подробности в details |\n| `account_restricted` | 403 | Meta ограничила аккаунт или номер |\n| `amount_field_missing` | 422 | В воронке нет поля суммы: добавьте его в настройках воронки |\n| `contact_exists` | 409 | Контакт с таким номером уже есть: его id в details.contact_id |\n| `contact_not_found` | 404 | Контакт не найден в этом аккаунте |\n| `conversation_not_found` | 404 | Диалог не найден в этом аккаунте или не виден сотруднику ключа |\n| `currency_mismatch` | 422 | Валюта не совпадает с валютой суммы в воронке |\n| `deal_exists` | 409 | Сделка с таким external_id уже есть: её id в details.deal_id |\n| `deal_not_found` | 404 | Сделка не найдена в этом аккаунте |\n| `invalid_event_types` | 422 | Неизвестные события: список в GET /webhook-event-types |\n| `invalid_parameters` | 422 | Meta не приняла параметры сообщения или шаблона |\n| `invalid_phone` | 422 | Номер телефона не похож на настоящий |\n| `media_unavailable` | 422 | Meta не смогла скачать или обработать файл |\n| `meta_payment_required` | 402 | Meta не может списать оплату: проверьте способ оплаты в WhatsApp Manager |\n| `not_supported` | 501 | Подключение этого номера не поддерживает действие |\n| `open_deal_exists` | 409 | У переписки уже есть открытая сделка в этой воронке |\n| `outside_24h_window` | 422 | Прошло больше 24 часов с последнего сообщения клиента: нужен шаблон |\n| `payment_required` | 402 | Тариф Wazzapo не оплачен или пробный период закончился |\n| `phone_number_not_found` | 404 | Номер с таким phone_number_id не найден в этом аккаунте |\n| `pipeline_change_not_supported` | 422 | Перенос сделки в другую воронку пока недоступен |\n| `pipeline_not_found` | 404 | Воронка не найдена в этом аккаунте |\n| `provider_error` | 502 | Сбой на стороне WhatsApp (Meta), повторите позже |\n| `rate_limited` | 429 | Meta ограничила частоту отправки, повторите позже |\n| `recipient_opted_out` | 422 | Получатель отказался от рекламных сообщений |\n| `recipient_unavailable` | 422 | Получатель недоступен: нет WhatsApp или не принял условия |\n| `required_fields` | 422 | Для перевода на этап заполните обязательные поля, список в details |\n| `responsible_user_not_found` | 422 | Ответственный не найден среди сотрудников аккаунта |\n| `stage_not_found` | 422 | Этап не найден в воронке |\n| `task_not_found` | 404 | Задача не найдена в этом аккаунте |\n| `template_disabled` | 422 | Meta отключила шаблон |\n| `template_not_approved` | 422 | Шаблон ещё не одобрен Meta |\n| `template_not_found` | 422 | Шаблон не найден или не одобрен для выбранного языка |\n| `template_paused` | 422 | Meta приостановила шаблон из-за жалоб |\n| `unknown_custom_field` | 422 | Нет такого своего поля: в воронке сделки или в «Полях контакта» кабинета |\n| `webhook_delivery_not_found` | 404 | Доставка с таким id не найдена у этого вебхука |\n| `webhook_not_found` | 404 | Вебхук с таким id не найден в этом аккаунте |",
+  "description": "WhatsApp Business API для клиентов Wazzapo. Формат запросов как у WhatsApp Cloud API.\n\n**Ключ**: заголовок `X-API-Key` (раздел «API» в кабинете). Ключ `wz_test_…` ничего не отправляет и не меняет: для отладки.\n\n**Ошибка**: всегда `{\"success\": false, \"error\": {\"code\", \"message\", \"details\"}, \"request_id\"}`. Ориентируйтесь на `error.code`.\n\n**Списки**: `?limit=&cursor=` → `{data, next_cursor, has_more}`.\n\n**Повтор запроса**: заголовок `Idempotency-Key` на POST, ответ хранится 24 часа.\n\n**Лимиты**: заголовки `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, на 429 `Retry-After`.\n\n## Коды ошибок\n\n| code | HTTP | Когда |\n|---|---|---|\n| `BAD_GATEWAY` | 502 | Сбой внешнего сервиса, повторите позже |\n| `BAD_REQUEST` | 400 | Неверный запрос |\n| `CONFLICT` | 409 | Конфликт с текущим состоянием объекта |\n| `DEVICE_QUOTA_EXCEEDED` | 403 | Исчерпан лимит устройств тарифа |\n| `FEATURE_NOT_IN_PLAN` | 403 | API не входит в тариф |\n| `FORBIDDEN` | 403 | Доступ запрещён |\n| `GATEWAY_TIMEOUT` | 504 | Внешний сервис не ответил вовремя |\n| `IDEMPOTENCY_IN_PROGRESS` | 409 | Запрос с этим Idempotency-Key ещё выполняется |\n| `IDEMPOTENCY_KEY_REUSED` | 422 | Idempotency-Key уже использован с другим телом запроса |\n| `INSUFFICIENT_SCOPE` | 403 | У ключа нет права на этот метод |\n| `INTERNAL_ERROR` | 500 | Внутренняя ошибка Wazzapo, повторите позже |\n| `INVALID_API_KEY` | 401 | Нет ключа в заголовке X-API-Key, ключ неверный или отозван |\n| `IP_NOT_ALLOWED` | 403 | Запрос с IP, которого нет в списке разрешённых для ключа |\n| `METHOD_NOT_ALLOWED` | 405 | Метод не поддерживается для этого адреса |\n| `NOT_FOUND` | 404 | Объект не найден в этом аккаунте |\n| `NOT_IMPLEMENTED` | 501 | Действие пока не поддерживается |\n| `PAYLOAD_TOO_LARGE` | 413 | Файл или тело запроса слишком большие |\n| `RATE_LIMITED` | 429 | Слишком много запросов |\n| `RATE_LIMIT_EXCEEDED` | 429 | Превышен лимит запросов в минуту по тарифу, повторите после Retry-After |\n| `SERVICE_UNAVAILABLE` | 503 | Сервис временно недоступен |\n| `UNAUTHORIZED` | 401 | Нужна авторизация |\n| `UNSUPPORTED_MEDIA_TYPE` | 415 | Неподдерживаемый формат |\n| `USAGE_LIMIT_EXCEEDED` | 403 | Исчерпан лимит тарифа: сообщения или вызовы API за месяц |\n| `VALIDATION_ERROR` | 422 | Тело или параметры запроса не прошли проверку, подробности в details |\n| `account_restricted` | 403 | Meta ограничила аккаунт или номер |\n| `amount_field_missing` | 422 | В воронке нет поля суммы: добавьте его в настройках воронки |\n| `contact_exists` | 409 | Контакт с таким номером уже есть: его id в details.contact_id |\n| `contact_not_found` | 404 | Контакт не найден в этом аккаунте |\n| `conversation_not_found` | 404 | Диалог не найден в этом аккаунте или не виден сотруднику ключа |\n| `crm_user_not_found` | 404 | Сотрудник CRM с таким id не найден в этом аккаунте |\n| `currency_mismatch` | 422 | Валюта не совпадает с валютой суммы в воронке |\n| `deal_exists` | 409 | Сделка с таким external_id уже есть: её id в details.deal_id |\n| `deal_not_found` | 404 | Сделка не найдена в этом аккаунте |\n| `embed_sites_not_set` | 409 | Не указаны сайты, где можно открыть окно: кабинет, «API» → «Окно в CRM» |\n| `invalid_event_types` | 422 | Неизвестные события: список в GET /webhook-event-types |\n| `invalid_parameters` | 422 | Meta не приняла параметры сообщения или шаблона |\n| `invalid_phone` | 422 | Номер телефона не похож на настоящий |\n| `media_unavailable` | 422 | Meta не смогла скачать или обработать файл |\n| `meta_payment_required` | 402 | Meta не может списать оплату: проверьте способ оплаты в WhatsApp Manager |\n| `not_supported` | 501 | Подключение этого номера не поддерживает действие |\n| `open_deal_exists` | 409 | У переписки уже есть открытая сделка в этой воронке |\n| `outside_24h_window` | 422 | Прошло больше 24 часов с последнего сообщения клиента: нужен шаблон |\n| `payment_required` | 402 | Тариф Wazzapo не оплачен или пробный период закончился |\n| `phone_number_not_found` | 404 | Номер с таким phone_number_id не найден в этом аккаунте |\n| `pipeline_change_not_supported` | 422 | Перенос сделки в другую воронку пока недоступен |\n| `pipeline_not_found` | 404 | Воронка не найдена в этом аккаунте |\n| `provider_error` | 502 | Сбой на стороне WhatsApp (Meta), повторите позже |\n| `rate_limited` | 429 | Meta ограничила частоту отправки, повторите позже |\n| `recipient_opted_out` | 422 | Получатель отказался от рекламных сообщений |\n| `recipient_unavailable` | 422 | Получатель недоступен: нет WhatsApp или не принял условия |\n| `required_fields` | 422 | Для перевода на этап заполните обязательные поля, список в details |\n| `responsible_user_not_found` | 422 | Ответственный не найден среди сотрудников аккаунта |\n| `seats_exhausted` | 403 | Нет свободных мест в тарифе для нового сотрудника CRM: занято и лимит в details |\n| `stage_not_found` | 422 | Этап не найден в воронке |\n| `task_not_found` | 404 | Задача не найдена в этом аккаунте |\n| `template_disabled` | 422 | Meta отключила шаблон |\n| `template_not_approved` | 422 | Шаблон ещё не одобрен Meta |\n| `template_not_found` | 422 | Шаблон не найден или не одобрен для выбранного языка |\n| `template_paused` | 422 | Meta приостановила шаблон из-за жалоб |\n| `unknown_custom_field` | 422 | Нет такого своего поля: в воронке сделки или в «Полях контакта» кабинета |\n| `webhook_delivery_not_found` | 404 | Доставка с таким id не найдена у этого вебхука |\n| `webhook_not_found` | 404 | Вебхук с таким id не найден в этом аккаунте |",
   "title": "Wazzapo API v2",
   "version": "2.0.0"
  },
@@ -9653,7 +10293,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -9676,7 +10316,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10036,7 +10676,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10059,7 +10699,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10330,7 +10970,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10353,7 +10993,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10376,7 +11016,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10537,6 +11177,348 @@
     ]
    }
   },
+  "/api/v2/external/contacts/upsert": {
+   "post": {
+    "description": "Ищет контакт по номеру: нашёл, меняет переданные поля; не нашёл, создаёт. Один запрос вместо двух.\n\nУдобно для конструкторов связок (Albato, Make, n8n) и выгрузки из своей CRM: не нужно сначала\nискать контакт через GET /contacts?search=. Пустые строки считаются непереданными полями, поэтому\nпустое поле формы не сотрёт имя. В ответе created=true, если контакт создан. Удалённый ранее\nконтакт с этим номером восстанавливается. Заголовок Idempotency-Key защищает от двойного создания.\nОшибки: 422 invalid_phone, 422 unknown_custom_field, 403 USAGE_LIMIT_EXCEEDED (лимит контактов\nтарифа при создании).",
+    "operationId": "contacts.upsert",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Idempotency-Key"
+     },
+     {
+      "$ref": "#/components/parameters/X-Request-Id"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContactUpsertIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ContactUpsertOut"
+        }
+       }
+      },
+      "description": "Успешно",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "$ref": "#/components/headers/X-RateLimit-Limit"
+       },
+       "X-RateLimit-Remaining": {
+        "$ref": "#/components/headers/X-RateLimit-Remaining"
+       },
+       "X-RateLimit-Reset": {
+        "$ref": "#/components/headers/X-RateLimit-Reset"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "BAD_REQUEST",
+          "message": "Неверный запрос"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Неверный запрос. Коды: BAD_REQUEST",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INVALID_API_KEY",
+          "message": "Missing X-API-Key header"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет ключа или ключ неверный. Коды: INVALID_API_KEY, UNAUTHORIZED",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "402": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "payment_required",
+          "message": "Доступ приостановлен: оплатите тариф Wazzapo, чтобы отправлять сообщения."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Тариф Wazzapo не оплачен или Meta не может списать оплату. Коды: meta_payment_required, payment_required",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INSUFFICIENT_SCOPE",
+          "details": {
+           "required_scope": "messages:write"
+          },
+          "message": "API key lacks required scope: messages:write"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "phone_number_not_found",
+          "message": "Номер с phone_number_id 123456789012345 не найден в этом аккаунте"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "IDEMPOTENCY_IN_PROGRESS",
+          "message": "Запрос с этим Idempotency-Key ещё выполняется"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [
+           {
+            "field": "body.to",
+            "message": "Field required"
+           }
+          ],
+          "message": "Request validation failed"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Запрос не прошёл проверку или Meta не приняла параметры: подробности в error.code и error.details. Коды: IDEMPOTENCY_KEY_REUSED, VALIDATION_ERROR, amount_field_missing, currency_mismatch, invalid_event_types, invalid_parameters, invalid_phone, media_unavailable, outside_24h_window, pipeline_change_not_supported, recipient_opted_out, recipient_unavailable, required_fields, responsible_user_not_found, stage_not_found, template_disabled, template_not_approved, template_not_found, template_paused, unknown_custom_field",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Rate limit exceeded. Maximum 60 requests per minute."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Слишком много запросов: повторите через Retry-After секунд. Коды: RATE_LIMITED, RATE_LIMIT_EXCEEDED, rate_limited",
+      "headers": {
+       "Retry-After": {
+        "$ref": "#/components/headers/Retry-After"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Internal server error"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Внутренняя ошибка Wazzapo, повторите позже и сообщите request_id в поддержку. Коды: INTERNAL_ERROR",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "501": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "not_supported",
+          "message": "Подключение этого номера не поддерживает действие: evolution does not support business profile management"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Подключение этого номера не поддерживает действие. Коды: NOT_IMPLEMENTED, not_supported",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "502": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "provider_error",
+          "message": "Сбой на стороне WhatsApp (Meta), повторите позже."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сбой на стороне WhatsApp (Meta), повторите позже. Коды: BAD_GATEWAY, provider_error",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Подключение номера через evolution пока недоступно: сервис не отвечает"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сервис временно недоступен, повторите позже. Коды: SERVICE_UNAVAILABLE",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     }
+    },
+    "summary": "Создать или изменить контакт по номеру",
+    "tags": [
+     "contacts"
+    ]
+   }
+  },
   "/api/v2/external/contacts/{contact_id}": {
    "delete": {
     "description": "Удаляет контакт мягко, как в кабинете: он пропадает из списка и поиска, переписка остаётся.\n\nВосстановить: клиент напишет с этого номера или вызовите POST /contacts с тем же номером.\nОтвет 204 без тела. Ошибки: 404 contact_not_found (уже удалён или чужой).",
@@ -10662,7 +11644,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10685,7 +11667,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10708,7 +11690,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10999,7 +11981,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11022,7 +12004,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11300,7 +12282,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11323,7 +12305,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11346,7 +12328,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11530,7 +12512,7 @@
       }
      },
      {
-      "description": "Только диалоги канала: whatsapp, telegram, instagram, webchat (чат на сайте), olx, satu, email",
+      "description": "Только диалоги канала: whatsapp, telegram, instagram, messenger, webchat (чат на сайте), olx, satu, email",
       "in": "query",
       "name": "channel",
       "required": false,
@@ -11541,6 +12523,7 @@
           "whatsapp",
           "telegram",
           "instagram",
+          "messenger",
           "olx",
           "satu",
           "email",
@@ -11552,7 +12535,7 @@
          "type": "null"
         }
        ],
-       "description": "Только диалоги канала: whatsapp, telegram, instagram, webchat (чат на сайте), olx, satu, email"
+       "description": "Только диалоги канала: whatsapp, telegram, instagram, messenger, webchat (чат на сайте), olx, satu, email"
       }
      },
      {
@@ -11777,7 +12760,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11800,7 +12783,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12070,7 +13053,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12093,7 +13076,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12376,7 +13359,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12399,7 +13382,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12422,7 +13405,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12728,7 +13711,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12751,7 +13734,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12774,7 +13757,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13126,7 +14109,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13149,7 +14132,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13432,7 +14415,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13455,7 +14438,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13478,7 +14461,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13784,7 +14767,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13807,7 +14790,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13830,7 +14813,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14229,7 +15212,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14252,7 +15235,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14523,7 +15506,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14546,7 +15529,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14569,7 +15552,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14862,7 +15845,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14885,7 +15868,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15163,7 +16146,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15186,7 +16169,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15209,7 +16192,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15515,7 +16498,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15538,7 +16521,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15561,7 +16544,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15884,7 +16867,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15907,7 +16890,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16188,7 +17171,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16211,7 +17194,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16234,7 +17217,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16395,6 +17378,994 @@
     ]
    }
   },
+  "/api/v2/external/embed/links": {
+   "post": {
+    "description": "Ссылка на окно чата Wazzapo для одного сотрудника вашей CRM: откройте её в iframe на странице CRM.\n\nОкно показывает диалоги, переписку, отправку текста, файлов и шаблонов и работает без входа в Wazzapo.\nview=global: все диалоги, как раздел «Чат». view=card: один клиент по client_phone или contact_id.\nСсылка работает сутки (expires_at): запрашивайте новую при каждом открытии страницы. Каждому сотруднику\nсвоя ссылка. Сотрудник без учётной записи в команде занимает место тарифа, пока его не уберут через\nDELETE /embed/users/{crm_user_id}. Окно открывается только на сайтах из кабинета: «API» → «Окно в CRM».\nОтправлять из окна можно при оплаченном тарифе, смотреть переписку на любом.\nПовтор запроса безопасен: выдаст новую ссылку, место тот же сотрудник второй раз не занимает. Idempotency-Key\nздесь не действует: сохранённый ответ держал бы секрет ссылки, а мы храним только его хеш.\nОшибки: 409 embed_sites_not_set, 403 seats_exhausted (занято и лимит в error.details), 404\nphone_number_not_found, 404 contact_not_found, 422 invalid_phone, 403 FORBIDDEN ключ без права управлять командой.",
+    "operationId": "embed.create_link",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Idempotency-Key"
+     },
+     {
+      "$ref": "#/components/parameters/X-Request-Id"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmbedLinkCreateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmbedLinkOut"
+        }
+       }
+      },
+      "description": "Создано",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "$ref": "#/components/headers/X-RateLimit-Limit"
+       },
+       "X-RateLimit-Remaining": {
+        "$ref": "#/components/headers/X-RateLimit-Remaining"
+       },
+       "X-RateLimit-Reset": {
+        "$ref": "#/components/headers/X-RateLimit-Reset"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "BAD_REQUEST",
+          "message": "Неверный запрос"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Неверный запрос. Коды: BAD_REQUEST",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INVALID_API_KEY",
+          "message": "Missing X-API-Key header"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет ключа или ключ неверный. Коды: INVALID_API_KEY, UNAUTHORIZED",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "402": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "payment_required",
+          "message": "Доступ приостановлен: оплатите тариф Wazzapo, чтобы отправлять сообщения."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Тариф Wazzapo не оплачен или Meta не может списать оплату. Коды: meta_payment_required, payment_required",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INSUFFICIENT_SCOPE",
+          "details": {
+           "required_scope": "messages:write"
+          },
+          "message": "API key lacks required scope: messages:write"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "phone_number_not_found",
+          "message": "Номер с phone_number_id 123456789012345 не найден в этом аккаунте"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "IDEMPOTENCY_IN_PROGRESS",
+          "message": "Запрос с этим Idempotency-Key ещё выполняется"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [
+           {
+            "field": "body.to",
+            "message": "Field required"
+           }
+          ],
+          "message": "Request validation failed"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Запрос не прошёл проверку или Meta не приняла параметры: подробности в error.code и error.details. Коды: IDEMPOTENCY_KEY_REUSED, VALIDATION_ERROR, amount_field_missing, currency_mismatch, invalid_event_types, invalid_parameters, invalid_phone, media_unavailable, outside_24h_window, pipeline_change_not_supported, recipient_opted_out, recipient_unavailable, required_fields, responsible_user_not_found, stage_not_found, template_disabled, template_not_approved, template_not_found, template_paused, unknown_custom_field",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Rate limit exceeded. Maximum 60 requests per minute."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Слишком много запросов: повторите через Retry-After секунд. Коды: RATE_LIMITED, RATE_LIMIT_EXCEEDED, rate_limited",
+      "headers": {
+       "Retry-After": {
+        "$ref": "#/components/headers/Retry-After"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Internal server error"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Внутренняя ошибка Wazzapo, повторите позже и сообщите request_id в поддержку. Коды: INTERNAL_ERROR",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "501": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "not_supported",
+          "message": "Подключение этого номера не поддерживает действие: evolution does not support business profile management"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Подключение этого номера не поддерживает действие. Коды: NOT_IMPLEMENTED, not_supported",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "502": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "provider_error",
+          "message": "Сбой на стороне WhatsApp (Meta), повторите позже."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сбой на стороне WhatsApp (Meta), повторите позже. Коды: BAD_GATEWAY, provider_error",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Подключение номера через evolution пока недоступно: сервис не отвечает"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сервис временно недоступен, повторите позже. Коды: SERVICE_UNAVAILABLE",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     }
+    },
+    "summary": "Ссылка на окно чата для сотрудника CRM",
+    "tags": [
+     "embed"
+    ]
+   }
+  },
+  "/api/v2/external/embed/users": {
+   "get": {
+    "description": "Сотрудники CRM, которым выдавали ссылку и которых не убрали, по имени.\n\ntakes_seat=true: сотрудник занимает место тарифа. last_seen_at: когда он последний раз открывал окно.\nОшибки: 403 FORBIDDEN ключ без права управлять командой.",
+    "operationId": "embed.list_users",
+    "parameters": [
+     {
+      "description": "Сколько записей на странице, от 1 до 200",
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "description": "Сколько записей на странице, от 1 до 200",
+       "maximum": 200,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "description": "next_cursor из прошлого ответа; без него первая страница",
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "next_cursor из прошлого ответа; без него первая страница"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/X-Request-Id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EmbedCrmUserListOut"
+        }
+       }
+      },
+      "description": "Успешно",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "$ref": "#/components/headers/X-RateLimit-Limit"
+       },
+       "X-RateLimit-Remaining": {
+        "$ref": "#/components/headers/X-RateLimit-Remaining"
+       },
+       "X-RateLimit-Reset": {
+        "$ref": "#/components/headers/X-RateLimit-Reset"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "BAD_REQUEST",
+          "message": "Неверный запрос"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Неверный запрос. Коды: BAD_REQUEST",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INVALID_API_KEY",
+          "message": "Missing X-API-Key header"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет ключа или ключ неверный. Коды: INVALID_API_KEY, UNAUTHORIZED",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "402": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "payment_required",
+          "message": "Доступ приостановлен: оплатите тариф Wazzapo, чтобы отправлять сообщения."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Тариф Wazzapo не оплачен или Meta не может списать оплату. Коды: meta_payment_required, payment_required",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INSUFFICIENT_SCOPE",
+          "details": {
+           "required_scope": "messages:write"
+          },
+          "message": "API key lacks required scope: messages:write"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "phone_number_not_found",
+          "message": "Номер с phone_number_id 123456789012345 не найден в этом аккаунте"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [
+           {
+            "field": "body.to",
+            "message": "Field required"
+           }
+          ],
+          "message": "Request validation failed"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Запрос не прошёл проверку или Meta не приняла параметры: подробности в error.code и error.details. Коды: IDEMPOTENCY_KEY_REUSED, VALIDATION_ERROR, amount_field_missing, currency_mismatch, invalid_event_types, invalid_parameters, invalid_phone, media_unavailable, outside_24h_window, pipeline_change_not_supported, recipient_opted_out, recipient_unavailable, required_fields, responsible_user_not_found, stage_not_found, template_disabled, template_not_approved, template_not_found, template_paused, unknown_custom_field",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Rate limit exceeded. Maximum 60 requests per minute."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Слишком много запросов: повторите через Retry-After секунд. Коды: RATE_LIMITED, RATE_LIMIT_EXCEEDED, rate_limited",
+      "headers": {
+       "Retry-After": {
+        "$ref": "#/components/headers/Retry-After"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Internal server error"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Внутренняя ошибка Wazzapo, повторите позже и сообщите request_id в поддержку. Коды: INTERNAL_ERROR",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "502": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "provider_error",
+          "message": "Сбой на стороне WhatsApp (Meta), повторите позже."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сбой на стороне WhatsApp (Meta), повторите позже. Коды: BAD_GATEWAY, provider_error",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Подключение номера через evolution пока недоступно: сервис не отвечает"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сервис временно недоступен, повторите позже. Коды: SERVICE_UNAVAILABLE",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     }
+    },
+    "summary": "Сотрудники CRM с доступом к окну",
+    "tags": [
+     "embed"
+    ]
+   }
+  },
+  "/api/v2/external/embed/users/{crm_user_id}": {
+   "delete": {
+    "description": "Сотрудник CRM больше не открывает окно: его ссылки перестают работать, место тарифа освобождается.\n\nНовая ссылка через POST /embed/links вернёт доступ и снова займёт место, если оно есть.\nОшибки: 404 crm_user_not_found, 403 FORBIDDEN ключ без права управлять командой.",
+    "operationId": "embed.delete_user",
+    "parameters": [
+     {
+      "description": "id сотрудника в вашей CRM: crm_user.id из POST /embed/links или id из GET /embed/users, например 42",
+      "in": "path",
+      "name": "crm_user_id",
+      "required": true,
+      "schema": {
+       "description": "id сотрудника в вашей CRM: crm_user.id из POST /embed/links или id из GET /embed/users, например 42",
+       "maxLength": 128,
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/X-Request-Id"
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Готово, тела ответа нет",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "$ref": "#/components/headers/X-RateLimit-Limit"
+       },
+       "X-RateLimit-Remaining": {
+        "$ref": "#/components/headers/X-RateLimit-Remaining"
+       },
+       "X-RateLimit-Reset": {
+        "$ref": "#/components/headers/X-RateLimit-Reset"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "BAD_REQUEST",
+          "message": "Неверный запрос"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Неверный запрос. Коды: BAD_REQUEST",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INVALID_API_KEY",
+          "message": "Missing X-API-Key header"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет ключа или ключ неверный. Коды: INVALID_API_KEY, UNAUTHORIZED",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "402": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "payment_required",
+          "message": "Доступ приостановлен: оплатите тариф Wazzapo, чтобы отправлять сообщения."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Тариф Wazzapo не оплачен или Meta не может списать оплату. Коды: meta_payment_required, payment_required",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INSUFFICIENT_SCOPE",
+          "details": {
+           "required_scope": "messages:write"
+          },
+          "message": "API key lacks required scope: messages:write"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "phone_number_not_found",
+          "message": "Номер с phone_number_id 123456789012345 не найден в этом аккаунте"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "IDEMPOTENCY_IN_PROGRESS",
+          "message": "Запрос с этим Idempotency-Key ещё выполняется"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [
+           {
+            "field": "body.to",
+            "message": "Field required"
+           }
+          ],
+          "message": "Request validation failed"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Запрос не прошёл проверку или Meta не приняла параметры: подробности в error.code и error.details. Коды: IDEMPOTENCY_KEY_REUSED, VALIDATION_ERROR, amount_field_missing, currency_mismatch, invalid_event_types, invalid_parameters, invalid_phone, media_unavailable, outside_24h_window, pipeline_change_not_supported, recipient_opted_out, recipient_unavailable, required_fields, responsible_user_not_found, stage_not_found, template_disabled, template_not_approved, template_not_found, template_paused, unknown_custom_field",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Rate limit exceeded. Maximum 60 requests per minute."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Слишком много запросов: повторите через Retry-After секунд. Коды: RATE_LIMITED, RATE_LIMIT_EXCEEDED, rate_limited",
+      "headers": {
+       "Retry-After": {
+        "$ref": "#/components/headers/Retry-After"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Internal server error"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Внутренняя ошибка Wazzapo, повторите позже и сообщите request_id в поддержку. Коды: INTERNAL_ERROR",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "501": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "not_supported",
+          "message": "Подключение этого номера не поддерживает действие: evolution does not support business profile management"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Подключение этого номера не поддерживает действие. Коды: NOT_IMPLEMENTED, not_supported",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "502": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "provider_error",
+          "message": "Сбой на стороне WhatsApp (Meta), повторите позже."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сбой на стороне WhatsApp (Meta), повторите позже. Коды: BAD_GATEWAY, provider_error",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Подключение номера через evolution пока недоступно: сервис не отвечает"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сервис временно недоступен, повторите позже. Коды: SERVICE_UNAVAILABLE",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     }
+    },
+    "summary": "Убрать сотрудника CRM",
+    "tags": [
+     "embed"
+    ]
+   }
+  },
   "/api/v2/external/media": {
    "post": {
     "description": "Загружает файл в WhatsApp и возвращает media_id для отправки в POST /messages/send.\n\nНужен, когда у файла нет публичной ссылки, и для голосовых OGG/OPUS (по ссылке Meta их\nне доставляет). Пример: curl -F \"file=@schet_1024.pdf\" \"…/media?phone_number_id=123456789012345\".\nmedia_id действует 30 дней. Повтор с тем же Idempotency-Key\nне загружает файл второй раз. Ошибки: 400 BAD_REQUEST (номер не через Cloud API),\n413 PAYLOAD_TOO_LARGE, 422 media_unavailable (формат не подходит).",
@@ -16543,7 +18514,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16566,7 +18537,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16589,7 +18560,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16911,7 +18882,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16934,7 +18905,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17069,6 +19040,431 @@
     "summary": "Скачать файл",
     "tags": [
      "media"
+    ]
+   }
+  },
+  "/api/v2/external/messages": {
+   "get": {
+    "description": "Все сообщения аккаунта из всех диалогов и каналов, от старых к новым: сообщения клиентов, ответы менеджеров из кабинета, сценарии, боты, рассылки, ваша программа через API и ответы с телефона. Подходит, чтобы выгрузить всю историю переписки в свою систему и потом забирать только новое.\n\n**Кто написал** в `sender.type`: `contact` (клиент), `manager` (сотрудник), `workflow` (сценарий), `chatbot` (бот или ИИ-ассистент), `broadcast` (рассылка), `api` (API или MCP), `system`. Ответ с телефона из приложения WhatsApp Business (номер из приложения) приходит как `manager` с `via: \"phone\"` и `id: null`: сотрудника у него нет. Старая переписка, загруженная при подключении номера, с `via: \"history_import\"`.\n\n**Выгрузка всей истории.** Первый запрос без `cursor` (можно с `since` и `until`), дальше повторяйте с `cursor=next_cursor`, пока `has_more` не станет false. **Только новые.** Запомните `timestamp` последнего сообщения и в следующий раз передайте его в `since`. Сразу узнавать о новых удобнее вебхуками `message.incoming`, `message.outgoing` и `message.status`.\n\nФильтры складываются: `phone_number_id` (один номер WhatsApp) или `channel`, `direction`, период. Заметки сотрудников (клиент их не видит) только с `include_notes=true`. Ключ сотрудника видит сообщения тех диалогов, что видит в чате. Метод работает на всех тарифах, в пробном периоде и без оплаты.\n\nОшибки: 404 `phone_number_not_found` (чужой или неверный phone_number_id), 422 `VALIDATION_ERROR` (неверный cursor). Право ключа: `messages:read`.",
+    "operationId": "messages.list",
+    "parameters": [
+     {
+      "description": "Только сообщения этого номера WhatsApp: phone_number_id из GET /api/v2/external/phone-numbers, например 103799815708451. Если передан, channel не учитывается",
+      "in": "query",
+      "name": "phone_number_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Только сообщения этого номера WhatsApp: phone_number_id из GET /api/v2/external/phone-numbers, например 103799815708451. Если передан, channel не учитывается"
+      }
+     },
+     {
+      "description": "Только сообщения канала: whatsapp, telegram, instagram, webchat (чат на сайте), olx, satu, email",
+      "in": "query",
+      "name": "channel",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "whatsapp",
+          "telegram",
+          "instagram",
+          "messenger",
+          "olx",
+          "satu",
+          "email",
+          "webchat"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Только сообщения канала: whatsapp, telegram, instagram, webchat (чат на сайте), olx, satu, email"
+      }
+     },
+     {
+      "description": "in: только от клиентов, out: только ваши (менеджеры, телефон, сценарии, боты, рассылки, API)",
+      "in": "query",
+      "name": "direction",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "in",
+          "out"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "in: только от клиентов, out: только ваши (менеджеры, телефон, сценарии, боты, рассылки, API)"
+      }
+     },
+     {
+      "description": "Сообщения после этого момента, ISO 8601, например 2026-10-01T00:00:00Z: timestamp последнего сообщения прошлой выгрузки",
+      "in": "query",
+      "name": "since",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Сообщения после этого момента, ISO 8601, например 2026-10-01T00:00:00Z: timestamp последнего сообщения прошлой выгрузки"
+      }
+     },
+     {
+      "description": "Сообщения до этого момента (не включая), ISO 8601, например 2026-11-01T00:00:00Z",
+      "in": "query",
+      "name": "until",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date-time",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Сообщения до этого момента (не включая), ISO 8601, например 2026-11-01T00:00:00Z"
+      }
+     },
+     {
+      "description": "true: добавить заметки сотрудников (is_note: true), клиент их не видит",
+      "in": "query",
+      "name": "include_notes",
+      "required": false,
+      "schema": {
+       "default": false,
+       "description": "true: добавить заметки сотрудников (is_note: true), клиент их не видит",
+       "type": "boolean"
+      }
+     },
+     {
+      "description": "Сообщений на странице, от 1 до 200",
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "description": "Сообщений на странице, от 1 до 200",
+       "maximum": 200,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "description": "next_cursor из прошлого ответа; без него первая страница",
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "next_cursor из прошлого ответа; без него первая страница"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/X-Request-Id"
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConversationMessageListOut"
+        }
+       }
+      },
+      "description": "Успешно",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "$ref": "#/components/headers/X-RateLimit-Limit"
+       },
+       "X-RateLimit-Remaining": {
+        "$ref": "#/components/headers/X-RateLimit-Remaining"
+       },
+       "X-RateLimit-Reset": {
+        "$ref": "#/components/headers/X-RateLimit-Reset"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "BAD_REQUEST",
+          "message": "Неверный запрос"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Неверный запрос. Коды: BAD_REQUEST",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INVALID_API_KEY",
+          "message": "Missing X-API-Key header"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет ключа или ключ неверный. Коды: INVALID_API_KEY, UNAUTHORIZED",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "402": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "payment_required",
+          "message": "Доступ приостановлен: оплатите тариф Wazzapo, чтобы отправлять сообщения."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Тариф Wazzapo не оплачен или Meta не может списать оплату. Коды: meta_payment_required, payment_required",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INSUFFICIENT_SCOPE",
+          "details": {
+           "required_scope": "messages:write"
+          },
+          "message": "API key lacks required scope: messages:write"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "phone_number_not_found",
+          "message": "Номер с phone_number_id 123456789012345 не найден в этом аккаунте"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [
+           {
+            "field": "body.to",
+            "message": "Field required"
+           }
+          ],
+          "message": "Request validation failed"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Запрос не прошёл проверку или Meta не приняла параметры: подробности в error.code и error.details. Коды: IDEMPOTENCY_KEY_REUSED, VALIDATION_ERROR, amount_field_missing, currency_mismatch, invalid_event_types, invalid_parameters, invalid_phone, media_unavailable, outside_24h_window, pipeline_change_not_supported, recipient_opted_out, recipient_unavailable, required_fields, responsible_user_not_found, stage_not_found, template_disabled, template_not_approved, template_not_found, template_paused, unknown_custom_field",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Rate limit exceeded. Maximum 60 requests per minute."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Слишком много запросов: повторите через Retry-After секунд. Коды: RATE_LIMITED, RATE_LIMIT_EXCEEDED, rate_limited",
+      "headers": {
+       "Retry-After": {
+        "$ref": "#/components/headers/Retry-After"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Internal server error"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Внутренняя ошибка Wazzapo, повторите позже и сообщите request_id в поддержку. Коды: INTERNAL_ERROR",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "502": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "provider_error",
+          "message": "Сбой на стороне WhatsApp (Meta), повторите позже."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сбой на стороне WhatsApp (Meta), повторите позже. Коды: BAD_GATEWAY, provider_error",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Подключение номера через evolution пока недоступно: сервис не отвечает"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сервис временно недоступен, повторите позже. Коды: SERVICE_UNAVAILABLE",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     }
+    },
+    "summary": "Вся переписка аккаунта",
+    "tags": [
+     "conversations"
     ]
    }
   },
@@ -17207,7 +19603,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17230,7 +19626,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17253,7 +19649,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17549,7 +19945,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17572,7 +19968,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17595,7 +19991,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18117,7 +20513,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18140,7 +20536,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18163,7 +20559,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18330,7 +20726,7 @@
     "operationId": "phone_numbers.list",
     "parameters": [
      {
-      "description": "Только этот канал: whatsapp, telegram, instagram, olx, satu, email, webchat. Для отправки сообщений и шаблонов нужен whatsapp",
+      "description": "Только этот канал: whatsapp, telegram, instagram, messenger, olx, satu, email, webchat. Для отправки сообщений и шаблонов нужен whatsapp",
       "in": "query",
       "name": "channel",
       "required": false,
@@ -18341,6 +20737,7 @@
           "whatsapp",
           "telegram",
           "instagram",
+          "messenger",
           "olx",
           "satu",
           "email",
@@ -18352,7 +20749,7 @@
          "type": "null"
         }
        ],
-       "description": "Только этот канал: whatsapp, telegram, instagram, olx, satu, email, webchat. Для отправки сообщений и шаблонов нужен whatsapp"
+       "description": "Только этот канал: whatsapp, telegram, instagram, messenger, olx, satu, email, webchat. Для отправки сообщений и шаблонов нужен whatsapp"
       }
      },
      {
@@ -18472,7 +20869,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18495,7 +20892,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18766,7 +21163,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18789,7 +21186,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18812,7 +21209,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19098,7 +21495,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19121,7 +21518,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19144,7 +21541,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19435,7 +21832,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19458,7 +21855,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19728,7 +22125,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19751,7 +22148,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20029,7 +22426,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20052,7 +22449,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20075,7 +22472,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20388,7 +22785,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20411,7 +22808,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20691,7 +23088,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20714,7 +23111,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20737,7 +23134,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21050,7 +23447,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21073,7 +23470,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21441,7 +23838,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21464,7 +23861,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21735,7 +24132,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21758,7 +24155,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21781,7 +24178,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22067,7 +24464,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22090,7 +24487,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22113,7 +24510,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22404,7 +24801,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22427,7 +24824,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22705,7 +25102,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22728,7 +25125,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22751,7 +25148,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23044,7 +25441,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23067,7 +25464,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23357,7 +25754,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23380,7 +25777,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23670,7 +26067,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23693,7 +26090,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23964,7 +26361,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23987,7 +26384,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24010,7 +26407,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24296,7 +26693,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24319,7 +26716,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24342,7 +26739,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24633,7 +27030,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24656,7 +27053,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24934,7 +27331,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24957,7 +27354,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24980,7 +27377,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25303,7 +27700,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25326,7 +27723,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25609,7 +28006,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25632,7 +28029,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25655,7 +28052,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25951,7 +28348,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25974,7 +28371,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25997,7 +28394,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -26293,7 +28690,7 @@
         }
        }
       },
-      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted",
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -26316,7 +28713,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -26339,7 +28736,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -26547,6 +28944,9 @@
   },
   {
    "name": "account"
+  },
+  {
+   "name": "embed"
   }
  ],
  "webhooks": {
