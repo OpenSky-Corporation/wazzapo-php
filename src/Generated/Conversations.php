@@ -8,7 +8,7 @@ namespace Wazzapo\Generated;
 
 use Wazzapo\HttpClient;
 
-/** Методы conversations: conversations.add_note, conversations.assign, conversations.get, conversations.list, conversations.list_messages, conversations.send_message, conversations.set_labels, conversations.set_status. */
+/** Методы conversations: conversations.add_note, conversations.assign, conversations.delete_message, conversations.get, conversations.list, conversations.list_messages, conversations.send_message, conversations.set_labels, conversations.set_status, conversations.update_message. */
 final class Conversations
 {
     public function __construct(private readonly HttpClient $http)
@@ -78,6 +78,32 @@ final class Conversations
     {
         [$query, $options] = HttpClient::splitOptions($params);
         return $this->http->request('POST', '/conversations/' . rawurlencode($conversationId) . '/assign', $query, $body, $options, 'json');
+    }
+
+    /**
+     * Удалить отправленное сообщение
+     *
+     * Удаляет своё отправленное сообщение у клиента и в «Чатах» (там остаётся пометка «Сообщение удалено»).
+     * `message_id` как в PATCH. Удалять можно только исходящее сообщение, не заметку. Ответ 204 без тела.
+     *
+     * У клиента сообщение меняется в Telegram (бот и личный аккаунт) и в чате на сайте. WhatsApp, Instagram,
+     * Messenger, OLX, Satu и почта отправленное не меняют: там запрос вернёт 501 `not_supported`, а в «Чатах»
+     * сотрудник по-прежнему может поправить сообщение только у себя.
+     *
+     * Ошибки: 403 `FORBIDDEN`, 404 `conversation_not_found`, 404 `message_not_found`, 409 `not_editable`, 501
+     * `not_supported`, 502 `provider_error` (Telegram отказал: бот удаляет только сообщения моложе 48 часов). Право
+     * ключа: `messages:send`.
+     *
+     * @param string $conversationId id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4
+     * @param string $messageId id сообщения: поле id из ответа на отправку, из переписки или из вебхука message.outgoing, например tg812345678_1042
+     * @param array{timeout?: float, headers?: array<string, string>} $params настройки вызова
+     * @return null
+     * @throws \Wazzapo\Exception\WazzapoException
+     */
+    public function deleteMessage(string $conversationId, string $messageId, array $params = []): ?array
+    {
+        [$query, $options] = HttpClient::splitOptions($params);
+        return $this->http->request('DELETE', '/conversations/' . rawurlencode($conversationId) . '/messages/' . rawurlencode($messageId), $query, null, $options, 'json');
     }
 
     /**
@@ -312,5 +338,36 @@ final class Conversations
     {
         [$query, $options] = HttpClient::splitOptions($params);
         return $this->http->request('POST', '/conversations/' . rawurlencode($conversationId) . '/status', $query, $body, $options, 'json');
+    }
+
+    /**
+     * Изменить отправленное сообщение
+     *
+     * Меняет текст своего отправленного сообщения у клиента и в «Чатах»: `message_id` это поле `id` из ответа POST
+     * /conversations/{conversation_id}/messages, из переписки или из вебхука `message.outgoing`. Менять можно только
+     * исходящий текст, не файл и не заметку.
+     *
+     * У клиента сообщение меняется в Telegram (бот и личный аккаунт) и в чате на сайте. WhatsApp, Instagram,
+     * Messenger, OLX, Satu и почта отправленное не меняют: там запрос вернёт 501 `not_supported`, а в «Чатах»
+     * сотрудник по-прежнему может поправить сообщение только у себя.
+     *
+     * Ошибки: 403 `FORBIDDEN`, 404 `conversation_not_found`, 404 `message_not_found`, 409 `not_editable` (входящее,
+     * файл, заметка или уже удалено), 422 `VALIDATION_ERROR`, 501 `not_supported`, 502 `provider_error` (Telegram
+     * отказал, например сообщение старше 48 часов). Право ключа: `messages:send`.
+     *
+     * Поля тела запроса:
+     * - text (string, обязательно): Новый текст сообщения, до 4096 символов
+     *
+     * @param string $conversationId id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4
+     * @param string $messageId id сообщения: поле id из ответа на отправку, из переписки или из вебхука message.outgoing, например tg812345678_1042
+     * @param array{text: string} $body
+     * @param array{timeout?: float, headers?: array<string, string>} $params настройки вызова
+     * @return array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, direction: 'in'|'out', id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_note?: bool, media_url?: string|null, sender: array<string, mixed>, session_id: string, status?: string|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}
+     * @throws \Wazzapo\Exception\WazzapoException
+     */
+    public function updateMessage(string $conversationId, string $messageId, array $body, array $params = []): array
+    {
+        [$query, $options] = HttpClient::splitOptions($params);
+        return $this->http->request('PATCH', '/conversations/' . rawurlencode($conversationId) . '/messages/' . rawurlencode($messageId), $query, $body, $options, 'json');
     }
 }

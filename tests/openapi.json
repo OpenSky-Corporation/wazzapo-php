@@ -2617,6 +2617,26 @@
     },
     "type": "object"
    },
+   "EditConversationMessageIn": {
+    "description": "Тело PATCH /conversations/{conversation_id}/messages/{message_id}.",
+    "examples": [
+     {
+      "text": "Доставка в Астану 2 500 ₸"
+     }
+    ],
+    "properties": {
+     "text": {
+      "description": "Новый текст сообщения, до 4096 символов",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "type": "object"
+   },
    "EmbedCrmUserIn": {
     "description": "Сотрудник вашей CRM, который откроет окно.",
     "properties": {
@@ -14706,6 +14726,705 @@
      }
     },
     "summary": "Ответить в диалог",
+    "tags": [
+     "conversations"
+    ]
+   }
+  },
+  "/api/v2/external/conversations/{conversation_id}/messages/{message_id}": {
+   "delete": {
+    "description": "Удаляет своё отправленное сообщение у клиента и в «Чатах» (там остаётся пометка «Сообщение удалено»). `message_id` как в PATCH. Удалять можно только исходящее сообщение, не заметку. Ответ 204 без тела.\n\nУ клиента сообщение меняется в Telegram (бот и личный аккаунт) и в чате на сайте. WhatsApp, Instagram, Messenger, OLX, Satu и почта отправленное не меняют: там запрос вернёт 501 `not_supported`, а в «Чатах» сотрудник по-прежнему может поправить сообщение только у себя.\n\nОшибки: 403 `FORBIDDEN`, 404 `conversation_not_found`, 404 `message_not_found`, 409 `not_editable`, 501 `not_supported`, 502 `provider_error` (Telegram отказал: бот удаляет только сообщения моложе 48 часов). Право ключа: `messages:send`.",
+    "operationId": "conversations.delete_message",
+    "parameters": [
+     {
+      "description": "id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4",
+      "in": "path",
+      "name": "conversation_id",
+      "required": true,
+      "schema": {
+       "description": "id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4",
+       "type": "string"
+      }
+     },
+     {
+      "description": "id сообщения: поле id из ответа на отправку, из переписки или из вебхука message.outgoing, например tg812345678_1042",
+      "in": "path",
+      "name": "message_id",
+      "required": true,
+      "schema": {
+       "description": "id сообщения: поле id из ответа на отправку, из переписки или из вебхука message.outgoing, например tg812345678_1042",
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/X-Request-Id"
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Готово, тела ответа нет",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "$ref": "#/components/headers/X-RateLimit-Limit"
+       },
+       "X-RateLimit-Remaining": {
+        "$ref": "#/components/headers/X-RateLimit-Remaining"
+       },
+       "X-RateLimit-Reset": {
+        "$ref": "#/components/headers/X-RateLimit-Reset"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "BAD_REQUEST",
+          "message": "Неверный запрос"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Неверный запрос. Коды: BAD_REQUEST",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INVALID_API_KEY",
+          "message": "Missing X-API-Key header"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет ключа или ключ неверный. Коды: INVALID_API_KEY, UNAUTHORIZED",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "402": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "payment_required",
+          "message": "Доступ приостановлен: оплатите тариф Wazzapo, чтобы отправлять сообщения."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Тариф Wazzapo не оплачен или Meta не может списать оплату. Коды: meta_payment_required, payment_required",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INSUFFICIENT_SCOPE",
+          "details": {
+           "required_scope": "messages:write"
+          },
+          "message": "API key lacks required scope: messages:write"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "phone_number_not_found",
+          "message": "Номер с phone_number_id 123456789012345 не найден в этом аккаунте"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "IDEMPOTENCY_IN_PROGRESS",
+          "message": "Запрос с этим Idempotency-Key ещё выполняется"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [
+           {
+            "field": "body.to",
+            "message": "Field required"
+           }
+          ],
+          "message": "Request validation failed"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Запрос не прошёл проверку или Meta не приняла параметры: подробности в error.code и error.details. Коды: IDEMPOTENCY_KEY_REUSED, VALIDATION_ERROR, amount_field_missing, currency_mismatch, invalid_event_types, invalid_parameters, invalid_phone, media_unavailable, outside_24h_window, pipeline_change_not_supported, recipient_opted_out, recipient_unavailable, required_fields, responsible_user_not_found, stage_not_found, template_disabled, template_not_approved, template_not_found, template_paused, unknown_custom_field",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Rate limit exceeded. Maximum 60 requests per minute."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Слишком много запросов: повторите через Retry-After секунд. Коды: RATE_LIMITED, RATE_LIMIT_EXCEEDED, rate_limited",
+      "headers": {
+       "Retry-After": {
+        "$ref": "#/components/headers/Retry-After"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Internal server error"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Внутренняя ошибка Wazzapo, повторите позже и сообщите request_id в поддержку. Коды: INTERNAL_ERROR",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "501": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "not_supported",
+          "message": "Подключение этого номера не поддерживает действие: evolution does not support business profile management"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Подключение этого номера не поддерживает действие. Коды: NOT_IMPLEMENTED, not_supported",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "502": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "provider_error",
+          "message": "Сбой на стороне WhatsApp (Meta), повторите позже."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сбой на стороне WhatsApp (Meta), повторите позже. Коды: BAD_GATEWAY, provider_error",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Подключение номера через evolution пока недоступно: сервис не отвечает"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сервис временно недоступен, повторите позже. Коды: SERVICE_UNAVAILABLE",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     }
+    },
+    "summary": "Удалить отправленное сообщение",
+    "tags": [
+     "conversations"
+    ]
+   },
+   "patch": {
+    "description": "Меняет текст своего отправленного сообщения у клиента и в «Чатах»: `message_id` это поле `id` из ответа POST /conversations/{conversation_id}/messages, из переписки или из вебхука `message.outgoing`. Менять можно только исходящий текст, не файл и не заметку.\n\nУ клиента сообщение меняется в Telegram (бот и личный аккаунт) и в чате на сайте. WhatsApp, Instagram, Messenger, OLX, Satu и почта отправленное не меняют: там запрос вернёт 501 `not_supported`, а в «Чатах» сотрудник по-прежнему может поправить сообщение только у себя.\n\nОшибки: 403 `FORBIDDEN`, 404 `conversation_not_found`, 404 `message_not_found`, 409 `not_editable` (входящее, файл, заметка или уже удалено), 422 `VALIDATION_ERROR`, 501 `not_supported`, 502 `provider_error` (Telegram отказал, например сообщение старше 48 часов). Право ключа: `messages:send`.",
+    "operationId": "conversations.update_message",
+    "parameters": [
+     {
+      "description": "id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4",
+      "in": "path",
+      "name": "conversation_id",
+      "required": true,
+      "schema": {
+       "description": "id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4",
+       "type": "string"
+      }
+     },
+     {
+      "description": "id сообщения: поле id из ответа на отправку, из переписки или из вебхука message.outgoing, например tg812345678_1042",
+      "in": "path",
+      "name": "message_id",
+      "required": true,
+      "schema": {
+       "description": "id сообщения: поле id из ответа на отправку, из переписки или из вебхука message.outgoing, например tg812345678_1042",
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/X-Request-Id"
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EditConversationMessageIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConversationMessageOut"
+        }
+       }
+      },
+      "description": "Успешно",
+      "headers": {
+       "X-RateLimit-Limit": {
+        "$ref": "#/components/headers/X-RateLimit-Limit"
+       },
+       "X-RateLimit-Remaining": {
+        "$ref": "#/components/headers/X-RateLimit-Remaining"
+       },
+       "X-RateLimit-Reset": {
+        "$ref": "#/components/headers/X-RateLimit-Reset"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "BAD_REQUEST",
+          "message": "Неверный запрос"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Неверный запрос. Коды: BAD_REQUEST",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "401": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INVALID_API_KEY",
+          "message": "Missing X-API-Key header"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет ключа или ключ неверный. Коды: INVALID_API_KEY, UNAUTHORIZED",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "402": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "payment_required",
+          "message": "Доступ приостановлен: оплатите тариф Wazzapo, чтобы отправлять сообщения."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Тариф Wazzapo не оплачен или Meta не может списать оплату. Коды: meta_payment_required, payment_required",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "403": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INSUFFICIENT_SCOPE",
+          "details": {
+           "required_scope": "messages:write"
+          },
+          "message": "API key lacks required scope: messages:write"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Нет права у ключа, IP не разрешён или исчерпан лимит тарифа. Коды: DEVICE_QUOTA_EXCEEDED, FEATURE_NOT_IN_PLAN, FORBIDDEN, INSUFFICIENT_SCOPE, IP_NOT_ALLOWED, USAGE_LIMIT_EXCEEDED, account_restricted, seats_exhausted",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "404": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "phone_number_not_found",
+          "message": "Номер с phone_number_id 123456789012345 не найден в этом аккаунте"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "409": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "IDEMPOTENCY_IN_PROGRESS",
+          "message": "Запрос с этим Idempotency-Key ещё выполняется"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "VALIDATION_ERROR",
+          "details": [
+           {
+            "field": "body.to",
+            "message": "Field required"
+           }
+          ],
+          "message": "Request validation failed"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Запрос не прошёл проверку или Meta не приняла параметры: подробности в error.code и error.details. Коды: IDEMPOTENCY_KEY_REUSED, VALIDATION_ERROR, amount_field_missing, currency_mismatch, invalid_event_types, invalid_parameters, invalid_phone, media_unavailable, outside_24h_window, pipeline_change_not_supported, recipient_opted_out, recipient_unavailable, required_fields, responsible_user_not_found, stage_not_found, template_disabled, template_not_approved, template_not_found, template_paused, unknown_custom_field",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "429": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "message": "Rate limit exceeded. Maximum 60 requests per minute."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Слишком много запросов: повторите через Retry-After секунд. Коды: RATE_LIMITED, RATE_LIMIT_EXCEEDED, rate_limited",
+      "headers": {
+       "Retry-After": {
+        "$ref": "#/components/headers/Retry-After"
+       },
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "Internal server error"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Внутренняя ошибка Wazzapo, повторите позже и сообщите request_id в поддержку. Коды: INTERNAL_ERROR",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "501": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "not_supported",
+          "message": "Подключение этого номера не поддерживает действие: evolution does not support business profile management"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Подключение этого номера не поддерживает действие. Коды: NOT_IMPLEMENTED, not_supported",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "502": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "provider_error",
+          "message": "Сбой на стороне WhatsApp (Meta), повторите позже."
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сбой на стороне WhatsApp (Meta), повторите позже. Коды: BAD_GATEWAY, provider_error",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "example": {
+         "error": {
+          "code": "SERVICE_UNAVAILABLE",
+          "message": "Подключение номера через evolution пока недоступно: сервис не отвечает"
+         },
+         "request_id": "5f0c2a7d9e4b4c1a8d3e6f7a9b0c1d2e",
+         "success": false
+        },
+        "schema": {
+         "$ref": "#/components/schemas/ErrorOut"
+        }
+       }
+      },
+      "description": "Сервис временно недоступен, повторите позже. Коды: SERVICE_UNAVAILABLE",
+      "headers": {
+       "X-Request-Id": {
+        "$ref": "#/components/headers/X-Request-Id"
+       }
+      }
+     }
+    },
+    "summary": "Изменить отправленное сообщение",
     "tags": [
      "conversations"
     ]
@@ -31329,7 +32048,7 @@
   },
   "message.status": {
    "post": {
-    "description": "Изменение статуса исходящего сообщения (отправлено, доставлено, прочитано, ошибка)\n\n**Тело**: `{\"event\": \"<имя>\", \"timestamp\": \"<когда создана доставка, ISO 8601 UTC>\", \"data\": {...}}`. `timestamp` одинаков во всех повторах; время самого события внутри `data`. Поля `data` у каждого события описаны в разделе Webhooks описания API (openapi.json, ключ `webhooks`).\n\n**Два времени.** `timestamp` оболочки: когда Wazzapo создал доставку этого события вашему вебхуку; одно и то же во всех повторах, не время попытки (время попытки в `X-Wazzapo-Timestamp`). Время внутри `data` (`data.timestamp`, `created_at`, `moved_at`, `changed_at` и другие): когда произошло само событие или изменился объект. Все времена: UTC, ISO 8601 с Z, например 2026-10-18T09:15:02.481000Z.\n\n**Заголовки**\n\n| Заголовок | Что в нём |\n|---|---|\n| `X-Wazzapo-Timestamp` | Время отправки этой попытки: Unix-время в секундах, целое число, UTC, например `1760000000`. В каждой попытке новое |\n| `X-Wazzapo-Signature-V2` | `v2=` и 64 символа hex строчными буквами: HMAC-SHA256 от `{X-Wazzapo-Timestamp}.{тело}`. Проверяйте этот заголовок |\n| `X-Wazzapo-Signature` | Старая подпись без времени: `sha256=` и hex строчными, HMAC-SHA256 от тела. Оставлена для совместимости, не защищает от повтора перехваченного запроса |\n| `X-Wazzapo-Delivery-Id` | id доставки, одинаковый во всех повторах: по нему отсеивайте дубли. Его же принимает POST /webhooks/{webhook_id}/deliveries/{delivery_id}/retry |\n| `X-Wazzapo-Event` | Имя события, то же, что поле `event` тела |\n| `X-Wazzapo-Attempt` | Номер попытки: 1 у первой, до 6 |\n| `Content-Type` | `application/json`; `User-Agent: Wazzapo-Webhooks/1.0` |\n\nУ тестового события (POST /webhooks/{webhook_id}/test, event=test) нет `X-Wazzapo-Delivery-Id` и `X-Wazzapo-Attempt`.\n\n**Как проверить подпись**\n\n1. Возьмите тело запроса сырыми байтами, как пришло, до разбора JSON. Не собирайте JSON заново: порядок полей, отсутствие пробелов и кириллица в UTF-8 (без `\\u`-экранирования) должны совпасть байт в байт.\n2. Строка для подписи: значение `X-Wazzapo-Timestamp`, точка, тело: `{timestamp}.{body}`.\n3. Ключ HMAC: секрет вебхука целиком, вместе с `whsec_`, в UTF-8 (из ответа POST /webhooks или rotate-secret).\n4. Ожидаемое значение: `v2=` + HMAC-SHA256(ключ, строка) в hex строчными буквами.\n5. Сравните с `X-Wazzapo-Signature-V2` сравнением за постоянное время (`hash_equals`, `crypto.timingSafeEqual`, `hmac.compare_digest`). Не совпало: ответьте 401.\n6. Отклоните запрос, если `X-Wazzapo-Timestamp` отличается от вашего времени больше чем на 300 секунд.\n\n**Пример с готовыми значениями**: секрет `whsec_test`, `X-Wazzapo-Timestamp: 1760000000`, тело `{\"event\":\"message.incoming\"}` (28 байт). Строка для подписи `1760000000.{\"event\":\"message.incoming\"}`, `X-Wazzapo-Signature-V2: v2=a7e2dad2ec4a0f54d4f46ea51f2c28803b66f4effebb959c6ff8e8cc59f47fca`, старая `X-Wazzapo-Signature: sha256=b8745e4a15618d503f14d3e7fb12aa3c5cf3064a4bbc50b5f515eae87ee76cd7`.\n\n**Ответ и повторы.** Ответьте любым 2xx за 10 секунд; тело ответа не важно. Иначе повторы через 1 мин, 5 мин, 30 мин, 2 ч и 6 ч (±20%), всего 6 попыток, с тем же телом и `X-Wazzapo-Delivery-Id`. Доставка «хотя бы один раз»: дубли возможны, отсеивайте их по `X-Wazzapo-Delivery-Id`. Порядок событий не гарантирован: сверяйте поле `timestamp`. После 10 доставок подряд, не дошедших за все попытки, вебхук выключается (`is_active=false`), включить снова: PATCH с `is_active=true`.",
+    "description": "Изменение статуса исходящего сообщения (отправлено, доставлено, прочитано, ошибка): WhatsApp, а доставлено и прочитано ещё Instagram и Messenger (у них phone_number_id пустой)\n\n**Тело**: `{\"event\": \"<имя>\", \"timestamp\": \"<когда создана доставка, ISO 8601 UTC>\", \"data\": {...}}`. `timestamp` одинаков во всех повторах; время самого события внутри `data`. Поля `data` у каждого события описаны в разделе Webhooks описания API (openapi.json, ключ `webhooks`).\n\n**Два времени.** `timestamp` оболочки: когда Wazzapo создал доставку этого события вашему вебхуку; одно и то же во всех повторах, не время попытки (время попытки в `X-Wazzapo-Timestamp`). Время внутри `data` (`data.timestamp`, `created_at`, `moved_at`, `changed_at` и другие): когда произошло само событие или изменился объект. Все времена: UTC, ISO 8601 с Z, например 2026-10-18T09:15:02.481000Z.\n\n**Заголовки**\n\n| Заголовок | Что в нём |\n|---|---|\n| `X-Wazzapo-Timestamp` | Время отправки этой попытки: Unix-время в секундах, целое число, UTC, например `1760000000`. В каждой попытке новое |\n| `X-Wazzapo-Signature-V2` | `v2=` и 64 символа hex строчными буквами: HMAC-SHA256 от `{X-Wazzapo-Timestamp}.{тело}`. Проверяйте этот заголовок |\n| `X-Wazzapo-Signature` | Старая подпись без времени: `sha256=` и hex строчными, HMAC-SHA256 от тела. Оставлена для совместимости, не защищает от повтора перехваченного запроса |\n| `X-Wazzapo-Delivery-Id` | id доставки, одинаковый во всех повторах: по нему отсеивайте дубли. Его же принимает POST /webhooks/{webhook_id}/deliveries/{delivery_id}/retry |\n| `X-Wazzapo-Event` | Имя события, то же, что поле `event` тела |\n| `X-Wazzapo-Attempt` | Номер попытки: 1 у первой, до 6 |\n| `Content-Type` | `application/json`; `User-Agent: Wazzapo-Webhooks/1.0` |\n\nУ тестового события (POST /webhooks/{webhook_id}/test, event=test) нет `X-Wazzapo-Delivery-Id` и `X-Wazzapo-Attempt`.\n\n**Как проверить подпись**\n\n1. Возьмите тело запроса сырыми байтами, как пришло, до разбора JSON. Не собирайте JSON заново: порядок полей, отсутствие пробелов и кириллица в UTF-8 (без `\\u`-экранирования) должны совпасть байт в байт.\n2. Строка для подписи: значение `X-Wazzapo-Timestamp`, точка, тело: `{timestamp}.{body}`.\n3. Ключ HMAC: секрет вебхука целиком, вместе с `whsec_`, в UTF-8 (из ответа POST /webhooks или rotate-secret).\n4. Ожидаемое значение: `v2=` + HMAC-SHA256(ключ, строка) в hex строчными буквами.\n5. Сравните с `X-Wazzapo-Signature-V2` сравнением за постоянное время (`hash_equals`, `crypto.timingSafeEqual`, `hmac.compare_digest`). Не совпало: ответьте 401.\n6. Отклоните запрос, если `X-Wazzapo-Timestamp` отличается от вашего времени больше чем на 300 секунд.\n\n**Пример с готовыми значениями**: секрет `whsec_test`, `X-Wazzapo-Timestamp: 1760000000`, тело `{\"event\":\"message.incoming\"}` (28 байт). Строка для подписи `1760000000.{\"event\":\"message.incoming\"}`, `X-Wazzapo-Signature-V2: v2=a7e2dad2ec4a0f54d4f46ea51f2c28803b66f4effebb959c6ff8e8cc59f47fca`, старая `X-Wazzapo-Signature: sha256=b8745e4a15618d503f14d3e7fb12aa3c5cf3064a4bbc50b5f515eae87ee76cd7`.\n\n**Ответ и повторы.** Ответьте любым 2xx за 10 секунд; тело ответа не важно. Иначе повторы через 1 мин, 5 мин, 30 мин, 2 ч и 6 ч (±20%), всего 6 попыток, с тем же телом и `X-Wazzapo-Delivery-Id`. Доставка «хотя бы один раз»: дубли возможны, отсеивайте их по `X-Wazzapo-Delivery-Id`. Порядок событий не гарантирован: сверяйте поле `timestamp`. После 10 доставок подряд, не дошедших за все попытки, вебхук выключается (`is_active=false`), включить снова: PATCH с `is_active=true`.",
     "operationId": "webhook.message_status",
     "parameters": [
      {
@@ -31395,6 +32114,7 @@
          "summary": "message.status",
          "value": {
           "data": {
+           "channel": "whatsapp",
            "conversation_id": "6a7d5d3712f8e1a5c19f40c4",
            "error": null,
            "event": "message.status",
@@ -31442,7 +32162,7 @@
      }
     },
     "security": [],
-    "summary": "Изменение статуса исходящего сообщения (отправлено, доставлено, прочитано, ошибка)",
+    "summary": "Изменение статуса исходящего сообщения (отправлено, доставлено, прочитано, ошибка): WhatsApp, а доставлено и прочитано ещё Instagram и Messenger (у них phone_number_id пустой)",
     "tags": [
      "webhooks"
     ]
