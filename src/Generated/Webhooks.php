@@ -112,12 +112,12 @@ final class Webhooks
      * Поля тела запроса:
      * - description (string|null): Подпись для себя, чтобы отличать приёмники, например «CRM: заявки». До 100
      *   символов
-     * - event_types (list<'message.incoming'|'message.outgoing'|'message.status'|'conversation.assigned'|'conversati
-     *   on.status_changed'|'conversation.note_added'|'session.connected'|'session.disconnected'|'deal.stage_changed'
-     *   |'deal.closed'|'deal.created'|'deal.changed'|'contact.created'|'contact.updated'|'template.status_updated'|'
-     *   template.quality_changed'|'template.category_changed'|'invoice.status_changed'|'task.created'>,
-     *   обязательно): На какие события подписаться, хотя бы одно; список с описаниями: GET /webhook-event-types.
-     *   Сейчас: message.incoming, message.outgoing, message.status, conversation.assigned,
+     * - event_types (list<'message.incoming'|'message.outgoing'|'message.status'|'message.edited'|'conversation.assi
+     *   gned'|'conversation.status_changed'|'conversation.note_added'|'session.connected'|'session.disconnected'|'de
+     *   al.stage_changed'|'deal.closed'|'deal.created'|'deal.changed'|'contact.created'|'contact.updated'|'template.
+     *   status_updated'|'template.quality_changed'|'template.category_changed'|'invoice.status_changed'|'task.create
+     *   d'>, обязательно): На какие события подписаться, хотя бы одно; список с описаниями: GET /webhook-event-
+     *   types. Сейчас: message.incoming, message.outgoing, message.status, message.edited, conversation.assigned,
      *   conversation.status_changed, conversation.note_added, session.connected, session.disconnected,
      *   deal.stage_changed, deal.closed, deal.created, deal.changed, contact.created, contact.updated,
      *   template.status_updated, template.quality_changed, template.category_changed, invoice.status_changed,
@@ -126,7 +126,7 @@ final class Webhooks
      *   https:// и только публичный адрес (localhost и внутренние сети нельзя), до 2048 символов. Пример:
      *   https://crm.example.kz/hooks/wazzapo
      *
-     * @param array{description?: string|null, event_types: list<'message.incoming'|'message.outgoing'|'message.status'|'conversation.assigned'|'conversation.status_changed'|'conversation.note_added'|'session.connected'|'session.disconnected'|'deal.stage_changed'|'deal.closed'|'deal.created'|'deal.changed'|'contact.created'|'contact.updated'|'template.status_updated'|'template.quality_changed'|'template.category_changed'|'invoice.status_changed'|'task.created'>, url: string} $body
+     * @param array{description?: string|null, event_types: list<'message.incoming'|'message.outgoing'|'message.status'|'message.edited'|'conversation.assigned'|'conversation.status_changed'|'conversation.note_added'|'session.connected'|'session.disconnected'|'deal.stage_changed'|'deal.closed'|'deal.created'|'deal.changed'|'contact.created'|'contact.updated'|'template.status_updated'|'template.quality_changed'|'template.category_changed'|'invoice.status_changed'|'task.created'>, url: string} $body
      * @param array{idempotency_key?: string, timeout?: float, headers?: array<string, string>} $params настройки вызова
      * @return array{consecutive_failures?: int, created_at?: string|null, description?: string|null, event_types: list<string>, id: string, is_active: bool, last_failure_at?: string|null, last_success_at?: string|null, secret: string, url: string}
      * @throws \Wazzapo\Exception\WazzapoException
@@ -316,16 +316,17 @@ final class Webhooks
      * Поля тела запроса:
      * - description (string|null): Подпись для себя, чтобы отличать приёмники, например «CRM: заявки». До 100
      *   символов
-     * - event_types (list<'message.incoming'|'message.outgoing'|'message.status'|'conversation.assigned'|'conversati
-     *   on.status_changed'|'conversation.note_added'|'session.connected'|'session.disconnected'|'deal.stage_changed'
-     *   |'deal.closed'|'deal.created'|'deal.changed'|'contact.created'|'contact.updated'|'template.status_updated'|'
-     *   template.quality_changed'|'template.category_changed'|'invoice.status_changed'|'task.created'>|null): Новый
-     *   список событий целиком: заменяет старый. Чтобы добавить событие, передайте старые вместе с новым. На какие
-     *   события подписаться, хотя бы одно; список с описаниями: GET /webhook-event-types. Сейчас: message.incoming,
-     *   message.outgoing, message.status, conversation.assigned, conversation.status_changed,
-     *   conversation.note_added, session.connected, session.disconnected, deal.stage_changed, deal.closed,
-     *   deal.created, deal.changed, contact.created, contact.updated, template.status_updated,
-     *   template.quality_changed, template.category_changed, invoice.status_changed, task.created
+     * - event_types (list<'message.incoming'|'message.outgoing'|'message.status'|'message.edited'|'conversation.assi
+     *   gned'|'conversation.status_changed'|'conversation.note_added'|'session.connected'|'session.disconnected'|'de
+     *   al.stage_changed'|'deal.closed'|'deal.created'|'deal.changed'|'contact.created'|'contact.updated'|'template.
+     *   status_updated'|'template.quality_changed'|'template.category_changed'|'invoice.status_changed'|'task.create
+     *   d'>|null): Новый список событий целиком: заменяет старый. Чтобы добавить событие, передайте старые вместе с
+     *   новым. На какие события подписаться, хотя бы одно; список с описаниями: GET /webhook-event-types. Сейчас:
+     *   message.incoming, message.outgoing, message.status, message.edited, conversation.assigned,
+     *   conversation.status_changed, conversation.note_added, session.connected, session.disconnected,
+     *   deal.stage_changed, deal.closed, deal.created, deal.changed, contact.created, contact.updated,
+     *   template.status_updated, template.quality_changed, template.category_changed, invoice.status_changed,
+     *   task.created
      * - is_active (bool|null): false выключает доставку: события за это время не копятся и не придут потом. true
      *   включает снова и обнуляет consecutive_failures: так включают вебхук, выключенный автоматически после 10
      *   провалов подряд
@@ -334,7 +335,7 @@ final class Webhooks
      *   https://crm.example.kz/hooks/wazzapo
      *
      * @param string $webhookId id вебхука: поле id из ответа POST /webhooks или из GET /webhooks, например 6712f0c4a1b2c3d4e5f60719
-     * @param array{description?: string|null, event_types?: list<'message.incoming'|'message.outgoing'|'message.status'|'conversation.assigned'|'conversation.status_changed'|'conversation.note_added'|'session.connected'|'session.disconnected'|'deal.stage_changed'|'deal.closed'|'deal.created'|'deal.changed'|'contact.created'|'contact.updated'|'template.status_updated'|'template.quality_changed'|'template.category_changed'|'invoice.status_changed'|'task.created'>|null, is_active?: bool|null, url?: string|null} $body
+     * @param array{description?: string|null, event_types?: list<'message.incoming'|'message.outgoing'|'message.status'|'message.edited'|'conversation.assigned'|'conversation.status_changed'|'conversation.note_added'|'session.connected'|'session.disconnected'|'deal.stage_changed'|'deal.closed'|'deal.created'|'deal.changed'|'contact.created'|'contact.updated'|'template.status_updated'|'template.quality_changed'|'template.category_changed'|'invoice.status_changed'|'task.created'>|null, is_active?: bool|null, url?: string|null} $body
      * @param array{timeout?: float, headers?: array<string, string>} $params настройки вызова
      * @return array{consecutive_failures?: int, created_at?: string|null, description?: string|null, event_types: list<string>, id: string, is_active: bool, last_failure_at?: string|null, last_success_at?: string|null, url: string}
      * @throws \Wazzapo\Exception\WazzapoException

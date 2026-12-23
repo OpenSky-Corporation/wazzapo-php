@@ -1150,7 +1150,7 @@
       "description": "Номер цифрами с кодом страны, без плюса и пробелов, например 77071234567"
      },
      "source": {
-      "description": "Как контакт появился: manual (добавили в кабинете), whatsapp (сам написал в мессенджер), import (загрузили из файла), api (создан через API), email (пришло письмо)",
+      "description": "Как контакт появился: manual (добавили в кабинете), whatsapp (сам написал в мессенджер), import (загрузили из файла), api (создан через API), email (пришло письмо), storefront (оформил заказ на витрине)",
       "type": "string"
      },
      "tags": {
@@ -1294,7 +1294,7 @@
       "description": "Номер цифрами с кодом страны, без плюса и пробелов, например 77071234567"
      },
      "source": {
-      "description": "Как контакт появился: manual (добавили в кабинете), whatsapp (сам написал в мессенджер), import (загрузили из файла), api (создан через API), email (пришло письмо)",
+      "description": "Как контакт появился: manual (добавили в кабинете), whatsapp (сам написал в мессенджер), import (загрузили из файла), api (создан через API), email (пришло письмо), storefront (оформил заказ на витрине)",
       "type": "string"
      },
      "tags": {
@@ -1773,6 +1773,17 @@
       ],
       "type": "string"
      },
+     "edited_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Когда изменили, UTC в формате ISO 8601, например 2026-10-18T09:15:00Z; null, если не меняли"
+     },
      "id": {
       "description": "id сообщения: у WhatsApp wamid, например wamid.HBgLNzcwNzEyMzQ1NjcVAgARGBI1",
       "type": "string"
@@ -1793,6 +1804,11 @@
       "description": "true: сообщение удалено, text и media_url пустые",
       "type": "boolean"
      },
+     "is_edited": {
+      "default": false,
+      "description": "true: сообщение изменили после отправки, text уже новый",
+      "type": "boolean"
+     },
      "is_note": {
       "default": false,
       "description": "true: заметка сотрудника, клиент её не видит",
@@ -1808,6 +1824,17 @@
        }
       ],
       "description": "Ссылка на файл (картинка, документ, голосовое); null у текста"
+     },
+     "reply_to": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MessageReplyToOut"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ответ цитатой: на какое сообщение; иначе null. То же поле в вебхуке message.incoming"
      },
      "sender": {
       "$ref": "#/components/schemas/MessageSenderOut",
@@ -3636,6 +3663,66 @@
     },
     "required": [
      "message_id"
+    ],
+    "type": "object"
+   },
+   "MessageReplyToOut": {
+    "properties": {
+     "direction": {
+      "anyOf": [
+       {
+        "enum": [
+         "in",
+         "out"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "in: исходное писал клиент, out: ваше; null, если его у нас нет"
+     },
+     "id": {
+      "description": "id сообщения, на которое ответили цитатой: как id в этом списке",
+      "type": "string"
+     },
+     "media_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Ссылка на файл исходного; null у текста"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Текст или подпись исходного; null, если его у нас нет или оно удалено"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Тип исходного: text, image, document и другие; null, если его у нас нет"
+     }
+    },
+    "required": [
+     "id"
     ],
     "type": "object"
    },
@@ -7268,12 +7355,13 @@
       "description": "Подпись для себя, чтобы отличать приёмники, например «CRM: заявки». До 100 символов"
      },
      "event_types": {
-      "description": "На какие события подписаться, хотя бы одно; список с описаниями: GET /webhook-event-types. Сейчас: message.incoming, message.outgoing, message.status, conversation.assigned, conversation.status_changed, conversation.note_added, session.connected, session.disconnected, deal.stage_changed, deal.closed, deal.created, deal.changed, contact.created, contact.updated, template.status_updated, template.quality_changed, template.category_changed, invoice.status_changed, task.created",
+      "description": "На какие события подписаться, хотя бы одно; список с описаниями: GET /webhook-event-types. Сейчас: message.incoming, message.outgoing, message.status, message.edited, conversation.assigned, conversation.status_changed, conversation.note_added, session.connected, session.disconnected, deal.stage_changed, deal.closed, deal.created, deal.changed, contact.created, contact.updated, template.status_updated, template.quality_changed, template.category_changed, invoice.status_changed, task.created",
       "items": {
        "enum": [
         "message.incoming",
         "message.outgoing",
         "message.status",
+        "message.edited",
         "conversation.assigned",
         "conversation.status_changed",
         "conversation.note_added",
@@ -8014,6 +8102,75 @@
     ],
     "type": "object"
    },
+   "WebhookEditedMessage": {
+    "properties": {
+     "direction": {
+      "description": "in: изменил клиент, out: изменили ваше сообщение",
+      "enum": [
+       "in",
+       "out"
+      ],
+      "type": "string"
+     },
+     "edited_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Когда изменили, UTC в формате ISO 8601, например 2026-10-18T09:15:02Z"
+     },
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "id изменённого сообщения: тот же, что в message.incoming или message.outgoing"
+     },
+     "sent_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Когда сообщение отправили, UTC в формате ISO 8601, например 2026-10-18T09:15:02Z"
+     },
+     "text": {
+      "default": "",
+      "description": "Новый текст или подпись",
+      "type": "string"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "text, image, video, document и другие"
+     }
+    },
+    "required": [
+     "direction"
+    ],
+    "type": "object"
+   },
    "WebhookEventTypeListOut": {
     "properties": {
      "data": {
@@ -8195,6 +8352,18 @@
       ],
       "default": null,
       "description": "Имя клиента из профиля WhatsApp или из Wazzapo"
+     },
+     "reply_to": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WebhookReplyTo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Клиент ответил цитатой: на какое сообщение; иначе null"
      },
      "text": {
       "default": "",
@@ -8688,6 +8857,77 @@
     },
     "type": "object"
    },
+   "WebhookMessageEdited": {
+    "description": "message.edited: сообщение изменили после отправки.",
+    "properties": {
+     "channel": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Канал: whatsapp, telegram, instagram, webchat (чат на сайте), olx, satu, email"
+     },
+     "contact": {
+      "$ref": "#/components/schemas/WebhookContactRef",
+      "description": "Клиент диалога; в группе участник, который написал"
+     },
+     "conversation_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "id диалога: тот же id, что в GET /api/v2/external/conversations"
+     },
+     "event": {
+      "description": "Имя события, как поле event оболочки",
+      "type": "string"
+     },
+     "message": {
+      "$ref": "#/components/schemas/WebhookEditedMessage",
+      "description": "Изменённое сообщение"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Подключение (канал) в Wazzapo, например meta_103799815708451: у WhatsApp это meta_ + phone_number_id"
+     },
+     "timestamp": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Когда произошло событие, UTC в формате ISO 8601, например 2026-10-18T09:15:02Z"
+     }
+    },
+    "required": [
+     "event",
+     "contact",
+     "message"
+    ],
+    "type": "object"
+   },
    "WebhookMessageIncoming": {
     "description": "message.incoming: клиент написал или нажал кнопку.",
     "properties": {
@@ -8861,6 +9101,18 @@
    },
    "WebhookMessageStatus": {
     "properties": {
+     "channel": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Канал: whatsapp, instagram или messenger. Из Instagram приходит только read, из Messenger delivered и read; у них phone_number_id пустой"
+     },
      "conversation_id": {
       "anyOf": [
        {
@@ -8899,7 +9151,7 @@
        }
       ],
       "default": null,
-      "description": "wamid исходящего: message.id из message.outgoing или ответа отправки"
+      "description": "id исходящего: message.id из message.outgoing или ответа отправки (у WhatsApp wamid)"
      },
      "phone_number_id": {
       "anyOf": [
@@ -9245,6 +9497,18 @@
       "default": null,
       "description": "Ссылка на файл; null у текста"
      },
+     "reply_to": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WebhookReplyTo"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Ответ цитатой: на какое сообщение; иначе null"
+     },
      "template": {
       "anyOf": [
        {
@@ -9394,6 +9658,70 @@
       "description": "Название воронки, например Продажи"
      }
     },
+    "type": "object"
+   },
+   "WebhookReplyTo": {
+    "properties": {
+     "direction": {
+      "anyOf": [
+       {
+        "enum": [
+         "in",
+         "out"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "in: исходное писал клиент, out: ваше сообщение; null, если его у нас нет"
+     },
+     "id": {
+      "description": "id сообщения, на которое ответили: тот же, что в message.incoming или message.outgoing",
+      "type": "string"
+     },
+     "media_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Ссылка на файл исходного; null у текста"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Текст или подпись исходного; null, если его у нас нет или оно удалено"
+     },
+     "type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Тип исходного: text, image, document и другие; null, если его у нас нет"
+     }
+    },
+    "required": [
+     "id"
+    ],
     "type": "object"
    },
    "WebhookRetryOut": {
@@ -10111,6 +10439,7 @@
           "message.incoming",
           "message.outgoing",
           "message.status",
+          "message.edited",
           "conversation.assigned",
           "conversation.status_changed",
           "conversation.note_added",
@@ -10137,7 +10466,7 @@
         "type": "null"
        }
       ],
-      "description": "Новый список событий целиком: заменяет старый. Чтобы добавить событие, передайте старые вместе с новым. На какие события подписаться, хотя бы одно; список с описаниями: GET /webhook-event-types. Сейчас: message.incoming, message.outgoing, message.status, conversation.assigned, conversation.status_changed, conversation.note_added, session.connected, session.disconnected, deal.stage_changed, deal.closed, deal.created, deal.changed, contact.created, contact.updated, template.status_updated, template.quality_changed, template.category_changed, invoice.status_changed, task.created"
+      "description": "Новый список событий целиком: заменяет старый. Чтобы добавить событие, передайте старые вместе с новым. На какие события подписаться, хотя бы одно; список с описаниями: GET /webhook-event-types. Сейчас: message.incoming, message.outgoing, message.status, message.edited, conversation.assigned, conversation.status_changed, conversation.note_added, session.connected, session.disconnected, deal.stage_changed, deal.closed, deal.created, deal.changed, contact.created, contact.updated, template.status_updated, template.quality_changed, template.category_changed, invoice.status_changed, task.created"
      },
      "is_active": {
       "anyOf": [
@@ -10276,7 +10605,7 @@
   }
  },
  "info": {
-  "description": "WhatsApp Business API для клиентов Wazzapo. Формат запросов как у WhatsApp Cloud API.\n\n**Ключ**: заголовок `X-API-Key` (раздел «API» в кабинете). Ключ `wz_test_…` ничего не отправляет и не меняет: для отладки.\n\n**Ошибка**: всегда `{\"success\": false, \"error\": {\"code\", \"message\", \"details\"}, \"request_id\"}`. Ориентируйтесь на `error.code`.\n\n**Списки**: `?limit=&cursor=` → `{data, next_cursor, has_more}`.\n\n**Повтор запроса**: заголовок `Idempotency-Key` на POST, ответ хранится 24 часа.\n\n**Лимиты**: заголовки `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, на 429 `Retry-After`.\n\n## Коды ошибок\n\n| code | HTTP | Когда |\n|---|---|---|\n| `BAD_GATEWAY` | 502 | Сбой внешнего сервиса, повторите позже |\n| `BAD_REQUEST` | 400 | Неверный запрос |\n| `CONFLICT` | 409 | Конфликт с текущим состоянием объекта |\n| `DEVICE_QUOTA_EXCEEDED` | 403 | Исчерпан лимит устройств тарифа |\n| `FEATURE_NOT_IN_PLAN` | 403 | API не входит в тариф |\n| `FORBIDDEN` | 403 | Доступ запрещён |\n| `GATEWAY_TIMEOUT` | 504 | Внешний сервис не ответил вовремя |\n| `IDEMPOTENCY_IN_PROGRESS` | 409 | Запрос с этим Idempotency-Key ещё выполняется |\n| `IDEMPOTENCY_KEY_REUSED` | 422 | Idempotency-Key уже использован с другим телом запроса |\n| `INSUFFICIENT_SCOPE` | 403 | У ключа нет права на этот метод |\n| `INTERNAL_ERROR` | 500 | Внутренняя ошибка Wazzapo, повторите позже |\n| `INVALID_API_KEY` | 401 | Нет ключа в заголовке X-API-Key, ключ неверный или отозван |\n| `IP_NOT_ALLOWED` | 403 | Запрос с IP, которого нет в списке разрешённых для ключа |\n| `METHOD_NOT_ALLOWED` | 405 | Метод не поддерживается для этого адреса |\n| `NOT_FOUND` | 404 | Объект не найден в этом аккаунте |\n| `NOT_IMPLEMENTED` | 501 | Действие пока не поддерживается |\n| `PAYLOAD_TOO_LARGE` | 413 | Файл или тело запроса слишком большие |\n| `RATE_LIMITED` | 429 | Слишком много запросов |\n| `RATE_LIMIT_EXCEEDED` | 429 | Превышен лимит запросов в минуту по тарифу, повторите после Retry-After |\n| `SERVICE_UNAVAILABLE` | 503 | Сервис временно недоступен |\n| `UNAUTHORIZED` | 401 | Нужна авторизация |\n| `UNSUPPORTED_MEDIA_TYPE` | 415 | Неподдерживаемый формат |\n| `USAGE_LIMIT_EXCEEDED` | 403 | Исчерпан лимит тарифа: сообщения или вызовы API за месяц |\n| `VALIDATION_ERROR` | 422 | Тело или параметры запроса не прошли проверку, подробности в details |\n| `account_restricted` | 403 | Meta ограничила аккаунт или номер |\n| `amount_field_missing` | 422 | В воронке нет поля суммы: добавьте его в настройках воронки |\n| `contact_exists` | 409 | Контакт с таким номером уже есть: его id в details.contact_id |\n| `contact_not_found` | 404 | Контакт не найден в этом аккаунте |\n| `conversation_not_found` | 404 | Диалог не найден в этом аккаунте или не виден сотруднику ключа |\n| `crm_user_not_found` | 404 | Сотрудник CRM с таким id не найден в этом аккаунте |\n| `currency_mismatch` | 422 | Валюта не совпадает с валютой суммы в воронке |\n| `deal_exists` | 409 | Сделка с таким external_id уже есть: её id в details.deal_id |\n| `deal_not_found` | 404 | Сделка не найдена в этом аккаунте |\n| `embed_sites_not_set` | 409 | Не указаны сайты, где можно открыть окно: кабинет, «API» → «Окно в CRM» |\n| `invalid_event_types` | 422 | Неизвестные события: список в GET /webhook-event-types |\n| `invalid_parameters` | 422 | Meta не приняла параметры сообщения или шаблона |\n| `invalid_phone` | 422 | Номер телефона не похож на настоящий |\n| `media_unavailable` | 422 | Meta не смогла скачать или обработать файл |\n| `meta_payment_required` | 402 | Meta не может списать оплату: проверьте способ оплаты в WhatsApp Manager |\n| `not_supported` | 501 | Подключение этого номера не поддерживает действие |\n| `open_deal_exists` | 409 | У переписки уже есть открытая сделка в этой воронке |\n| `outside_24h_window` | 422 | Прошло больше 24 часов с последнего сообщения клиента: нужен шаблон |\n| `payment_required` | 402 | Тариф Wazzapo не оплачен или пробный период закончился |\n| `phone_number_not_found` | 404 | Номер с таким phone_number_id не найден в этом аккаунте |\n| `pipeline_change_not_supported` | 422 | Перенос сделки в другую воронку пока недоступен |\n| `pipeline_not_found` | 404 | Воронка не найдена в этом аккаунте |\n| `provider_error` | 502 | Сбой на стороне WhatsApp (Meta), повторите позже |\n| `rate_limited` | 429 | Meta ограничила частоту отправки, повторите позже |\n| `recipient_opted_out` | 422 | Получатель отказался от рекламных сообщений |\n| `recipient_unavailable` | 422 | Получатель недоступен: нет WhatsApp или не принял условия |\n| `required_fields` | 422 | Для перевода на этап заполните обязательные поля, список в details |\n| `responsible_user_not_found` | 422 | Ответственный не найден среди сотрудников аккаунта |\n| `seats_exhausted` | 403 | Нет свободных мест в тарифе для нового сотрудника CRM: занято и лимит в details |\n| `stage_not_found` | 422 | Этап не найден в воронке |\n| `task_not_found` | 404 | Задача не найдена в этом аккаунте |\n| `template_disabled` | 422 | Meta отключила шаблон |\n| `template_not_approved` | 422 | Шаблон ещё не одобрен Meta |\n| `template_not_found` | 422 | Шаблон не найден или не одобрен для выбранного языка |\n| `template_paused` | 422 | Meta приостановила шаблон из-за жалоб |\n| `unknown_custom_field` | 422 | Нет такого своего поля: в воронке сделки или в «Полях контакта» кабинета |\n| `webhook_delivery_not_found` | 404 | Доставка с таким id не найдена у этого вебхука |\n| `webhook_not_found` | 404 | Вебхук с таким id не найден в этом аккаунте |",
+  "description": "WhatsApp Business API для клиентов Wazzapo. Формат запросов как у WhatsApp Cloud API.\n\n**Ключ**: заголовок `X-API-Key` (раздел «API» в кабинете). Ключ `wz_test_…` ничего не отправляет и не меняет: для отладки.\n\n**Ошибка**: всегда `{\"success\": false, \"error\": {\"code\", \"message\", \"details\"}, \"request_id\"}`. Ориентируйтесь на `error.code`.\n\n**Списки**: `?limit=&cursor=` → `{data, next_cursor, has_more}`.\n\n**Повтор запроса**: заголовок `Idempotency-Key` на POST, ответ хранится 24 часа.\n\n**Лимиты**: заголовки `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, на 429 `Retry-After`.\n\n## Коды ошибок\n\n| code | HTTP | Когда |\n|---|---|---|\n| `BAD_GATEWAY` | 502 | Сбой внешнего сервиса, повторите позже |\n| `BAD_REQUEST` | 400 | Неверный запрос |\n| `CONFLICT` | 409 | Конфликт с текущим состоянием объекта |\n| `DEVICE_QUOTA_EXCEEDED` | 403 | Исчерпан лимит устройств тарифа |\n| `FEATURE_NOT_IN_PLAN` | 403 | API не входит в тариф |\n| `FORBIDDEN` | 403 | Доступ запрещён |\n| `GATEWAY_TIMEOUT` | 504 | Внешний сервис не ответил вовремя |\n| `IDEMPOTENCY_IN_PROGRESS` | 409 | Запрос с этим Idempotency-Key ещё выполняется |\n| `IDEMPOTENCY_KEY_REUSED` | 422 | Idempotency-Key уже использован с другим телом запроса |\n| `INSUFFICIENT_SCOPE` | 403 | У ключа нет права на этот метод |\n| `INTERNAL_ERROR` | 500 | Внутренняя ошибка Wazzapo, повторите позже |\n| `INVALID_API_KEY` | 401 | Нет ключа в заголовке X-API-Key, ключ неверный или отозван |\n| `IP_NOT_ALLOWED` | 403 | Запрос с IP, которого нет в списке разрешённых для ключа |\n| `METHOD_NOT_ALLOWED` | 405 | Метод не поддерживается для этого адреса |\n| `NOT_FOUND` | 404 | Объект не найден в этом аккаунте |\n| `NOT_IMPLEMENTED` | 501 | Действие пока не поддерживается |\n| `PAYLOAD_TOO_LARGE` | 413 | Файл или тело запроса слишком большие |\n| `RATE_LIMITED` | 429 | Слишком много запросов |\n| `RATE_LIMIT_EXCEEDED` | 429 | Превышен лимит запросов в минуту по тарифу, повторите после Retry-After |\n| `SERVICE_UNAVAILABLE` | 503 | Сервис временно недоступен |\n| `UNAUTHORIZED` | 401 | Нужна авторизация |\n| `UNSUPPORTED_MEDIA_TYPE` | 415 | Неподдерживаемый формат |\n| `USAGE_LIMIT_EXCEEDED` | 403 | Исчерпан лимит тарифа: сообщения или вызовы API за месяц |\n| `VALIDATION_ERROR` | 422 | Тело или параметры запроса не прошли проверку, подробности в details |\n| `account_restricted` | 403 | Meta ограничила аккаунт или номер |\n| `amount_field_missing` | 422 | В воронке нет поля суммы: добавьте его в настройках воронки |\n| `contact_exists` | 409 | Контакт с таким номером уже есть: его id в details.contact_id |\n| `contact_not_found` | 404 | Контакт не найден в этом аккаунте |\n| `conversation_not_found` | 404 | Диалог не найден в этом аккаунте или не виден сотруднику ключа |\n| `crm_user_not_found` | 404 | Сотрудник CRM с таким id не найден в этом аккаунте |\n| `currency_mismatch` | 422 | Валюта не совпадает с валютой суммы в воронке |\n| `deal_exists` | 409 | Сделка с таким external_id уже есть: её id в details.deal_id |\n| `deal_not_found` | 404 | Сделка не найдена в этом аккаунте |\n| `embed_sites_not_set` | 409 | Не указаны сайты, где можно открыть окно: кабинет, «API» → «Окно в CRM» |\n| `invalid_event_types` | 422 | Неизвестные события: список в GET /webhook-event-types |\n| `invalid_parameters` | 422 | Meta не приняла параметры сообщения или шаблона |\n| `invalid_phone` | 422 | Номер телефона не похож на настоящий |\n| `media_unavailable` | 422 | Meta не смогла скачать или обработать файл |\n| `message_not_found` | 404 | Сообщение не найдено в этом диалоге |\n| `meta_payment_required` | 402 | Meta не может списать оплату: проверьте способ оплаты в WhatsApp Manager |\n| `not_editable` | 409 | Изменить или удалить можно только своё отправленное сообщение, текст, не заметку и не удалённое |\n| `not_supported` | 501 | Подключение этого номера не поддерживает действие |\n| `open_deal_exists` | 409 | У переписки уже есть открытая сделка в этой воронке |\n| `outside_24h_window` | 422 | Прошло больше 24 часов с последнего сообщения клиента: нужен шаблон |\n| `payment_required` | 402 | Тариф Wazzapo не оплачен или пробный период закончился |\n| `phone_number_not_found` | 404 | Номер с таким phone_number_id не найден в этом аккаунте |\n| `pipeline_change_not_supported` | 422 | Перенос сделки в другую воронку пока недоступен |\n| `pipeline_not_found` | 404 | Воронка не найдена в этом аккаунте |\n| `provider_error` | 502 | Сбой на стороне WhatsApp (Meta), повторите позже |\n| `rate_limited` | 429 | Meta ограничила частоту отправки, повторите позже |\n| `recipient_opted_out` | 422 | Получатель отказался от рекламных сообщений |\n| `recipient_unavailable` | 422 | Получатель недоступен: нет WhatsApp или не принял условия |\n| `required_fields` | 422 | Для перевода на этап заполните обязательные поля, список в details |\n| `responsible_user_not_found` | 422 | Ответственный не найден среди сотрудников аккаунта |\n| `seats_exhausted` | 403 | Нет свободных мест в тарифе для нового сотрудника CRM: занято и лимит в details |\n| `stage_not_found` | 422 | Этап не найден в воронке |\n| `task_not_found` | 404 | Задача не найдена в этом аккаунте |\n| `template_disabled` | 422 | Meta отключила шаблон |\n| `template_not_approved` | 422 | Шаблон ещё не одобрен Meta |\n| `template_not_found` | 422 | Шаблон не найден или не одобрен для выбранного языка |\n| `template_paused` | 422 | Meta приостановила шаблон из-за жалоб |\n| `unknown_custom_field` | 422 | Нет такого своего поля: в воронке сделки или в «Полях контакта» кабинета |\n| `webhook_delivery_not_found` | 404 | Доставка с таким id не найдена у этого вебхука |\n| `webhook_not_found` | 404 | Вебхук с таким id не найден в этом аккаунте |",
   "title": "Wazzapo API v2",
   "version": "2.0.0"
  },
@@ -10427,7 +10756,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -10810,7 +11139,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11104,7 +11433,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11127,7 +11456,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11446,7 +11775,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11469,7 +11798,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11778,7 +12107,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -11801,7 +12130,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12115,7 +12444,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12416,7 +12745,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12439,7 +12768,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -12894,7 +13223,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13187,7 +13516,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13493,7 +13822,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13516,7 +13845,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13845,7 +14174,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -13868,7 +14197,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14243,7 +14572,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14547,7 +14876,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14570,7 +14899,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14889,7 +15218,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -14912,7 +15241,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15246,7 +15575,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15269,7 +15598,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15598,7 +15927,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15621,7 +15950,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15950,7 +16279,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -15973,7 +16302,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16395,7 +16724,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16689,7 +17018,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -16712,7 +17041,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17028,7 +17357,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17329,7 +17658,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17352,7 +17681,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17681,7 +18010,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -17704,7 +18033,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18050,7 +18379,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18354,7 +18683,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18377,7 +18706,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18696,7 +19025,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -18719,7 +19048,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19055,7 +19384,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19342,7 +19671,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19365,7 +19694,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19697,7 +20026,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -19720,7 +20049,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20065,7 +20394,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20490,7 +20819,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20786,7 +21115,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -20809,7 +21138,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21128,7 +21457,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21151,7 +21480,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21696,7 +22025,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -21719,7 +22048,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22052,7 +22381,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22346,7 +22675,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22369,7 +22698,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22678,7 +23007,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -22701,7 +23030,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23015,7 +23344,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23308,7 +23637,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23609,7 +23938,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23632,7 +23961,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -23968,7 +24297,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24271,7 +24600,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24294,7 +24623,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -24630,7 +24959,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25021,7 +25350,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25315,7 +25644,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25338,7 +25667,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25647,7 +25976,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25670,7 +25999,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -25984,7 +26313,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -26285,7 +26614,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -26308,7 +26637,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -26624,7 +26953,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -26937,7 +27266,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -27250,7 +27579,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -27544,7 +27873,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -27567,7 +27896,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -27876,7 +28205,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -27899,7 +28228,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -28213,7 +28542,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -28514,7 +28843,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -28537,7 +28866,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -28883,7 +29212,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -29189,7 +29518,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -29212,7 +29541,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -29531,7 +29860,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -29554,7 +29883,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -29873,7 +30202,7 @@
         }
        }
       },
-      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
+      "description": "Объект не найден в этом аккаунте (id из другого аккаунта тоже 404). Коды: NOT_FOUND, contact_not_found, conversation_not_found, crm_user_not_found, deal_not_found, message_not_found, phone_number_not_found, pipeline_not_found, task_not_found, webhook_delivery_not_found, webhook_not_found",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -29896,7 +30225,7 @@
         }
        }
       },
-      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, open_deal_exists",
+      "description": "Конфликт: объект уже есть, состояние не позволяет действие или запрос с этим Idempotency-Key ещё выполняется. Коды: CONFLICT, IDEMPOTENCY_IN_PROGRESS, contact_exists, deal_exists, embed_sites_not_set, not_editable, open_deal_exists",
       "headers": {
        "X-Request-Id": {
         "$ref": "#/components/headers/X-Request-Id"
@@ -31624,6 +31953,138 @@
     ]
    }
   },
+  "message.edited": {
+   "post": {
+    "description": "Сообщение изменили: клиент в WhatsApp, менеджер в чате или через API, сотрудник с телефона компании. Новый текст в message.text, id тот же, что в message.incoming или message.outgoing\n\n**Тело**: `{\"event\": \"<имя>\", \"timestamp\": \"<когда создана доставка, ISO 8601 UTC>\", \"data\": {...}}`. `timestamp` одинаков во всех повторах; время самого события внутри `data`. Поля `data` у каждого события описаны в разделе Webhooks описания API (openapi.json, ключ `webhooks`).\n\n**Два времени.** `timestamp` оболочки: когда Wazzapo создал доставку этого события вашему вебхуку; одно и то же во всех повторах, не время попытки (время попытки в `X-Wazzapo-Timestamp`). Время внутри `data` (`data.timestamp`, `created_at`, `moved_at`, `changed_at` и другие): когда произошло само событие или изменился объект. Все времена: UTC, ISO 8601 с Z, например 2026-10-18T09:15:02.481000Z.\n\n**Заголовки**\n\n| Заголовок | Что в нём |\n|---|---|\n| `X-Wazzapo-Timestamp` | Время отправки этой попытки: Unix-время в секундах, целое число, UTC, например `1760000000`. В каждой попытке новое |\n| `X-Wazzapo-Signature-V2` | `v2=` и 64 символа hex строчными буквами: HMAC-SHA256 от `{X-Wazzapo-Timestamp}.{тело}`. Проверяйте этот заголовок |\n| `X-Wazzapo-Signature` | Старая подпись без времени: `sha256=` и hex строчными, HMAC-SHA256 от тела. Оставлена для совместимости, не защищает от повтора перехваченного запроса |\n| `X-Wazzapo-Delivery-Id` | id доставки, одинаковый во всех повторах: по нему отсеивайте дубли. Его же принимает POST /webhooks/{webhook_id}/deliveries/{delivery_id}/retry |\n| `X-Wazzapo-Event` | Имя события, то же, что поле `event` тела |\n| `X-Wazzapo-Attempt` | Номер попытки: 1 у первой, до 6 |\n| `Content-Type` | `application/json`; `User-Agent: Wazzapo-Webhooks/1.0` |\n\nУ тестового события (POST /webhooks/{webhook_id}/test, event=test) нет `X-Wazzapo-Delivery-Id` и `X-Wazzapo-Attempt`.\n\n**Как проверить подпись**\n\n1. Возьмите тело запроса сырыми байтами, как пришло, до разбора JSON. Не собирайте JSON заново: порядок полей, отсутствие пробелов и кириллица в UTF-8 (без `\\u`-экранирования) должны совпасть байт в байт.\n2. Строка для подписи: значение `X-Wazzapo-Timestamp`, точка, тело: `{timestamp}.{body}`.\n3. Ключ HMAC: секрет вебхука целиком, вместе с `whsec_`, в UTF-8 (из ответа POST /webhooks или rotate-secret).\n4. Ожидаемое значение: `v2=` + HMAC-SHA256(ключ, строка) в hex строчными буквами.\n5. Сравните с `X-Wazzapo-Signature-V2` сравнением за постоянное время (`hash_equals`, `crypto.timingSafeEqual`, `hmac.compare_digest`). Не совпало: ответьте 401.\n6. Отклоните запрос, если `X-Wazzapo-Timestamp` отличается от вашего времени больше чем на 300 секунд.\n\n**Пример с готовыми значениями**: секрет `whsec_test`, `X-Wazzapo-Timestamp: 1760000000`, тело `{\"event\":\"message.incoming\"}` (28 байт). Строка для подписи `1760000000.{\"event\":\"message.incoming\"}`, `X-Wazzapo-Signature-V2: v2=a7e2dad2ec4a0f54d4f46ea51f2c28803b66f4effebb959c6ff8e8cc59f47fca`, старая `X-Wazzapo-Signature: sha256=b8745e4a15618d503f14d3e7fb12aa3c5cf3064a4bbc50b5f515eae87ee76cd7`.\n\n**Ответ и повторы.** Ответьте любым 2xx за 10 секунд; тело ответа не важно. Иначе повторы через 1 мин, 5 мин, 30 мин, 2 ч и 6 ч (±20%), всего 6 попыток, с тем же телом и `X-Wazzapo-Delivery-Id`. Доставка «хотя бы один раз»: дубли возможны, отсеивайте их по `X-Wazzapo-Delivery-Id`. Порядок событий не гарантирован: сверяйте поле `timestamp`. После 10 доставок подряд, не дошедших за все попытки, вебхук выключается (`is_active=false`), включить снова: PATCH с `is_active=true`.",
+    "operationId": "webhook.message_edited",
+    "parameters": [
+     {
+      "description": "Unix-время отправки попытки в секундах, например 1760000000",
+      "in": "header",
+      "name": "X-Wazzapo-Timestamp",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "v2= и hex строчными: HMAC-SHA256(secret, \"{timestamp}.{сырое тело}\")",
+      "in": "header",
+      "name": "X-Wazzapo-Signature-V2",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Старая подпись: sha256= и hex строчными, HMAC-SHA256(secret, сырое тело)",
+      "in": "header",
+      "name": "X-Wazzapo-Signature",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "id доставки, одинаковый во всех повторах: ключ для отсева дублей. У тестового события (event=test) заголовка нет",
+      "in": "header",
+      "name": "X-Wazzapo-Delivery-Id",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Имя события, как поле event",
+      "in": "header",
+      "name": "X-Wazzapo-Event",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Номер попытки, с 1 до 6. У тестового события (event=test) заголовка нет",
+      "in": "header",
+      "name": "X-Wazzapo-Attempt",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "examples": {
+        "example": {
+         "summary": "message.edited",
+         "value": {
+          "data": {
+           "channel": "whatsapp",
+           "contact": {
+            "id": "6a7d5d3712f8e1a5c19f40c1",
+            "name": "Айгерим",
+            "phone": "77051450954"
+           },
+           "conversation_id": "6a7d5d3712f8e1a5c19f40c4",
+           "event": "message.edited",
+           "message": {
+            "direction": "in",
+            "edited_at": "2026-09-29T09:16:05Z",
+            "id": "wamid.HBg...",
+            "sent_at": "2026-09-29T09:14:40Z",
+            "text": "Сколько стоит доставка в Астану?",
+            "type": "text"
+           },
+           "session_id": "meta_103799815708451",
+           "timestamp": "2026-09-29T09:16:05Z"
+          },
+          "event": "message.edited",
+          "timestamp": "2026-10-18T09:15:02.481000Z"
+         }
+        }
+       },
+       "schema": {
+        "properties": {
+         "data": {
+          "$ref": "#/components/schemas/WebhookMessageEdited",
+          "description": "Данные события"
+         },
+         "event": {
+          "const": "message.edited",
+          "description": "Имя события",
+          "type": "string"
+         },
+         "timestamp": {
+          "description": "Когда Wazzapo создал доставку события, UTC, ISO 8601 с Z, например 2026-10-18T09:15:02.481000Z; одно во всех повторах. Время самого события: в data",
+          "format": "date-time",
+          "type": "string"
+         }
+        },
+        "required": [
+         "event",
+         "timestamp",
+         "data"
+        ],
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Верните любой 2xx за 10 секунд, тело ответа не важно. Другой код или таймаут: повтор через 1 мин, 5 мин, 30 мин, 2 ч, 6 ч"
+     }
+    },
+    "security": [],
+    "summary": "Сообщение изменили: клиент в WhatsApp, менеджер в чате или через API, сотрудник с телефона компании",
+    "tags": [
+     "webhooks"
+    ]
+   }
+  },
   "message.incoming": {
    "post": {
     "description": "Клиент написал. Из всех каналов аккаунта: WhatsApp, Telegram, Instagram, OLX, почта, чат на сайте (поле channel)\n\n**Тело**: `{\"event\": \"<имя>\", \"timestamp\": \"<когда создана доставка, ISO 8601 UTC>\", \"data\": {...}}`. `timestamp` одинаков во всех повторах; время самого события внутри `data`. Поля `data` у каждого события описаны в разделе Webhooks описания API (openapi.json, ключ `webhooks`).\n\n**Два времени.** `timestamp` оболочки: когда Wazzapo создал доставку этого события вашему вебхуку; одно и то же во всех повторах, не время попытки (время попытки в `X-Wazzapo-Timestamp`). Время внутри `data` (`data.timestamp`, `created_at`, `moved_at`, `changed_at` и другие): когда произошло само событие или изменился объект. Все времена: UTC, ISO 8601 с Z, например 2026-10-18T09:15:02.481000Z.\n\n**Кнопки.** Нажатие приходит как `message.type=text`: текст кнопки в `message.text`, сама кнопка в `message.interactive`. Кнопка сообщения, отправленного с `type=interactive` (`interactive.type=button`): `interactive.type=button_reply`, `interactive.id` = `reply.id` кнопки. Пункт списка (`interactive.type=list`): `list_reply`, `id` строки, `description`. Быстрая кнопка шаблона (QUICK_REPLY): `interactive.type=button`, `interactive.id` и `interactive.payload` = payload кнопки из отправки шаблона. Старое поле `message.interactive_reply_id` равно `interactive.id`.\n\n**Заголовки**\n\n| Заголовок | Что в нём |\n|---|---|\n| `X-Wazzapo-Timestamp` | Время отправки этой попытки: Unix-время в секундах, целое число, UTC, например `1760000000`. В каждой попытке новое |\n| `X-Wazzapo-Signature-V2` | `v2=` и 64 символа hex строчными буквами: HMAC-SHA256 от `{X-Wazzapo-Timestamp}.{тело}`. Проверяйте этот заголовок |\n| `X-Wazzapo-Signature` | Старая подпись без времени: `sha256=` и hex строчными, HMAC-SHA256 от тела. Оставлена для совместимости, не защищает от повтора перехваченного запроса |\n| `X-Wazzapo-Delivery-Id` | id доставки, одинаковый во всех повторах: по нему отсеивайте дубли. Его же принимает POST /webhooks/{webhook_id}/deliveries/{delivery_id}/retry |\n| `X-Wazzapo-Event` | Имя события, то же, что поле `event` тела |\n| `X-Wazzapo-Attempt` | Номер попытки: 1 у первой, до 6 |\n| `Content-Type` | `application/json`; `User-Agent: Wazzapo-Webhooks/1.0` |\n\nУ тестового события (POST /webhooks/{webhook_id}/test, event=test) нет `X-Wazzapo-Delivery-Id` и `X-Wazzapo-Attempt`.\n\n**Как проверить подпись**\n\n1. Возьмите тело запроса сырыми байтами, как пришло, до разбора JSON. Не собирайте JSON заново: порядок полей, отсутствие пробелов и кириллица в UTF-8 (без `\\u`-экранирования) должны совпасть байт в байт.\n2. Строка для подписи: значение `X-Wazzapo-Timestamp`, точка, тело: `{timestamp}.{body}`.\n3. Ключ HMAC: секрет вебхука целиком, вместе с `whsec_`, в UTF-8 (из ответа POST /webhooks или rotate-secret).\n4. Ожидаемое значение: `v2=` + HMAC-SHA256(ключ, строка) в hex строчными буквами.\n5. Сравните с `X-Wazzapo-Signature-V2` сравнением за постоянное время (`hash_equals`, `crypto.timingSafeEqual`, `hmac.compare_digest`). Не совпало: ответьте 401.\n6. Отклоните запрос, если `X-Wazzapo-Timestamp` отличается от вашего времени больше чем на 300 секунд.\n\n**Пример с готовыми значениями**: секрет `whsec_test`, `X-Wazzapo-Timestamp: 1760000000`, тело `{\"event\":\"message.incoming\"}` (28 байт). Строка для подписи `1760000000.{\"event\":\"message.incoming\"}`, `X-Wazzapo-Signature-V2: v2=a7e2dad2ec4a0f54d4f46ea51f2c28803b66f4effebb959c6ff8e8cc59f47fca`, старая `X-Wazzapo-Signature: sha256=b8745e4a15618d503f14d3e7fb12aa3c5cf3064a4bbc50b5f515eae87ee76cd7`.\n\n**Ответ и повторы.** Ответьте любым 2xx за 10 секунд; тело ответа не важно. Иначе повторы через 1 мин, 5 мин, 30 мин, 2 ч и 6 ч (±20%), всего 6 попыток, с тем же телом и `X-Wazzapo-Delivery-Id`. Доставка «хотя бы один раз»: дубли возможны, отсеивайте их по `X-Wazzapo-Delivery-Id`. Порядок событий не гарантирован: сверяйте поле `timestamp`. После 10 доставок подряд, не дошедших за все попытки, вебхук выключается (`is_active=false`), включить снова: PATCH с `is_active=true`.",
@@ -31713,6 +32174,13 @@
             "location": null,
             "media_url": null,
             "name": "Айгерим",
+            "reply_to": {
+             "direction": "out",
+             "id": "wamid.HBgQ...",
+             "media_url": null,
+             "text": "Доставка по Алматы 1 500 ₸",
+             "type": "text"
+            },
             "text": "Записаться",
             "timestamp": "2026-09-29T09:14:40Z",
             "type": "text"
@@ -31746,6 +32214,13 @@
             "location": null,
             "media_url": "https://wazzapo.kz/media/6a7d5d3712f8e1a5c19f40c9.jpg",
             "name": "Айгерим",
+            "reply_to": {
+             "direction": "out",
+             "id": "wamid.HBgQ...",
+             "media_url": null,
+             "text": "Доставка по Алматы 1 500 ₸",
+             "type": "text"
+            },
             "text": "Вот такой нужен",
             "timestamp": "2026-09-29T09:14:40Z",
             "type": "image"
@@ -31784,6 +32259,13 @@
             "location": null,
             "media_url": null,
             "name": "Айгерим",
+            "reply_to": {
+             "direction": "out",
+             "id": "wamid.HBgQ...",
+             "media_url": null,
+             "text": "Доставка по Алматы 1 500 ₸",
+             "type": "text"
+            },
             "text": "Астана",
             "timestamp": "2026-09-29T09:14:40Z",
             "type": "text"
@@ -31822,6 +32304,13 @@
             "location": null,
             "media_url": null,
             "name": "Айгерим",
+            "reply_to": {
+             "direction": "out",
+             "id": "wamid.HBgQ...",
+             "media_url": null,
+             "text": "Доставка по Алматы 1 500 ₸",
+             "type": "text"
+            },
             "text": "Отписаться",
             "timestamp": "2026-09-29T09:14:40Z",
             "type": "text"
@@ -31855,6 +32344,13 @@
             "location": null,
             "media_url": null,
             "name": "Айгерим",
+            "reply_to": {
+             "direction": "out",
+             "id": "wamid.HBgQ...",
+             "media_url": null,
+             "text": "Доставка по Алматы 1 500 ₸",
+             "type": "text"
+            },
             "text": "Сколько стоит?",
             "timestamp": "2026-09-29T09:14:40Z",
             "type": "text"
@@ -31987,6 +32483,7 @@
            "message": {
             "id": "wamid.HBg...",
             "media_url": null,
+            "reply_to": null,
             "template": null,
             "text": "Добрый день! Счёт отправили в Kaspi.",
             "type": "text"

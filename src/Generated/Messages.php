@@ -67,7 +67,7 @@ final class Messages
      * Все страницы messages.list подряд: обходит next_cursor сам.
      *
      * @param array{phone_number_id?: string|null, channel?: 'whatsapp'|'telegram'|'instagram'|'messenger'|'olx'|'satu'|'email'|'webchat'|null, direction?: 'in'|'out'|null, since?: string|null, until?: string|null, include_notes?: bool, limit?: int, cursor?: string|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
-     * @return \Generator<int, array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, direction: 'in'|'out', id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_note?: bool, media_url?: string|null, sender: array<string, mixed>, session_id: string, status?: string|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}>
+     * @return \Generator<int, array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}>
      */
     public function listAll(array $params = []): \Generator
     {

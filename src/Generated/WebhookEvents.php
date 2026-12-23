@@ -20,6 +20,7 @@ final class WebhookEvents
         'deal.created' => ['Новая сделка: из карточки, правилом по входящему сообщению, сценарием или через API', 'WebhookDealCreated'],
         'deal.stage_changed' => ['Сделку перевели на другой этап: из карточки, перетаскиванием, массово, правилом, сценарием или после оплаты', 'WebhookDealStageChanged'],
         'invoice.status_changed' => ['Счёт Kaspi (ApiPay) сменил статус: processing, pending, paid, cancelled, expired, error, partially_refunded', 'WebhookInvoiceStatusChanged'],
+        'message.edited' => ['Сообщение изменили: клиент в WhatsApp, менеджер в чате или через API, сотрудник с телефона компании', 'WebhookMessageEdited'],
         'message.incoming' => ['Клиент написал', 'WebhookMessageIncoming'],
         'message.outgoing' => ['Любое сообщение клиенту: менеджер из чата, сценарий или бот, рассылка, шаблон, отправка через API', 'WebhookMessageOutgoing'],
         'message.status' => ['Изменение статуса исходящего сообщения (отправлено, доставлено, прочитано, ошибка): WhatsApp, а доставлено и прочитано ещё Instagram и Messenger (у них phone_number_id пустой)', 'WebhookMessageStatus'],
