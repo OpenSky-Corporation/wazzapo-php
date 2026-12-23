@@ -37,7 +37,7 @@ final class Conversations
      * @param string $conversationId id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4
      * @param array{mention_user_ids?: list<string>, text: string} $body
      * @param array{idempotency_key?: string, timeout?: float, headers?: array<string, string>} $params настройки вызова
-     * @return array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}
+     * @return array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, deleted_at?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, story_reply?: array<string, mixed>|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}
      * @throws \Wazzapo\Exception\WazzapoException
      */
     public function addNote(string $conversationId, array $body, array $params = []): array
@@ -217,7 +217,7 @@ final class Conversations
      *
      * @param string $conversationId id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4
      * @param array{include_notes?: bool, since?: string|null, limit?: int, cursor?: string|null, timeout?: float, headers?: array<string, string>} $params необязательные параметры запроса (описание выше) и настройки вызова
-     * @return \Generator<int, array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}>
+     * @return \Generator<int, array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, deleted_at?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, story_reply?: array<string, mixed>|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}>
      */
     public function listMessagesAll(string $conversationId, array $params = []): \Generator
     {
@@ -271,7 +271,7 @@ final class Conversations
      * @param string $conversationId id диалога: поле id из GET /api/v2/external/conversations или conversation_id из вебхука message.incoming, например 6a7d5d3712f8e1a5c19f40c4
      * @param array{filename?: string|null, media_url?: string|null, reply_to_message_id?: string|null, sender_user_id?: string|null, text?: string|null, type?: 'text'|'image'|'video'|'audio'|'document'} $body
      * @param array{idempotency_key?: string, timeout?: float, headers?: array<string, string>} $params настройки вызова
-     * @return array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}
+     * @return array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, deleted_at?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, story_reply?: array<string, mixed>|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}
      * @throws \Wazzapo\Exception\WazzapoException
      */
     public function sendMessage(string $conversationId, array $body, array $params = []): array
@@ -362,7 +362,7 @@ final class Conversations
      * @param string $messageId id сообщения: поле id из ответа на отправку, из переписки или из вебхука message.outgoing, например tg812345678_1042
      * @param array{text: string} $body
      * @param array{timeout?: float, headers?: array<string, string>} $params настройки вызова
-     * @return array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}
+     * @return array{channel: string, contact: array<string, mixed>, conversation_id?: string|null, deleted_at?: string|null, direction: 'in'|'out', edited_at?: string|null, id: string, interactive?: array<string, mixed>|null, is_deleted?: bool, is_edited?: bool, is_note?: bool, media_url?: string|null, reply_to?: array<string, mixed>|null, sender: array<string, mixed>, session_id: string, status?: string|null, story_reply?: array<string, mixed>|null, template?: array<string, mixed>|null, text?: string, timestamp?: string|null, type: string}
      * @throws \Wazzapo\Exception\WazzapoException
      */
     public function updateMessage(string $conversationId, string $messageId, array $body, array $params = []): array

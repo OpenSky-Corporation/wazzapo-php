@@ -122,7 +122,7 @@ foreach ($client->contacts->listAll(['tag' => 'vip']) as $contact) {
 Подпишитесь: `$client->webhooks->create(['url' => 'https://example.kz/wazzapo', 'event_types' => ['message.incoming']])`.
 В ответе `secret`: сохраните его.
 
-Ответ клиента цитатой приходит в `message.incoming` с полем `message.reply_to`: id исходного сообщения, его текст и `direction` (`in` писал клиент, `out` вы). Изменённое сообщение приходит событием `message.edited` (новый текст в `message.text`, время правки в `message.edited_at`), только если оно есть в `event_types`.
+Ответ клиента цитатой приходит в `message.incoming` с полем `message.reply_to`: id исходного сообщения, его текст и `direction` (`in` писал клиент, `out` вы). Изменённое сообщение приходит событием `message.edited` (новый текст в `message.text`, время правки в `message.edited_at`), только если оно есть в `event_types`. Удалённое сообщение приходит событием `message.deleted` (id и время удаления в `message.deleted_at`), тоже только по подписке. Ответ клиента на вашу историю Instagram: поле `message.story_reply` (id истории и ссылка Meta, она живёт около суток).
 
 Приём на чистом PHP:
 
