@@ -1,5 +1,20 @@
 # Изменения
 
+## 0.3.0 (23.12.2026)
+
+Новые методы:
+
+- `$client->conversations->sendMessage()`: ответить в диалог текстом или файлом, можно цитатой (`POST /conversations/{conversation_id}/messages`).
+- `$client->conversations->updateMessage()`: изменить своё отправленное сообщение (`PATCH /conversations/{conversation_id}/messages/{message_id}`).
+- `$client->conversations->deleteMessage()`: удалить своё сообщение (`DELETE /conversations/{conversation_id}/messages/{message_id}`).
+
+Дополнено:
+
+- Событие вебхука `message.edited`: клиент или менеджер изменил сообщение (только по явной подписке).
+- `message.reply_to` в событиях `message.incoming` и `message.outgoing`: на какое сообщение ответили цитатой.
+- `reply_to`, `is_edited` и `edited_at` у сообщений в истории диалога.
+- Коды ошибок `message_not_found` и `not_editable`.
+
 ## 0.2.0 (21.12.2026)
 
 Новые методы:
